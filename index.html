@@ -116,7 +116,7 @@ function charts(){
   box.innerHTML='<div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>';
   const sc=document.createElement("script");sc.async=true;
   sc.src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
-  sc.textContent=JSON.stringify({symbol:"OANDA:XAUUSD",interval:iv,timezone:"Asia/Bangkok",theme:"dark",style:"1",locale:"th_TH",autosize:true,hide_top_toolbar:true,hide_side_toolbar:true,allow_symbol_change:false,save_image:false,backgroundColor:"#121a26",gridColor:"rgba(255,255,255,0.04)",studies:["STD;EMA"]});
+  sc.textContent=JSON.stringify({symbol:"OANDA:XAUUSD",interval:iv,timezone:"Asia/Bangkok",theme:"dark",style:"1",locale:"th_TH",autosize:true,hide_top_toolbar:true,hide_side_toolbar:true,allow_symbol_change:false,save_image:false,backgroundColor:"#121a26",gridColor:"rgba(255,255,255,0.04)",studies:[{id:"MAExp@tv-basicstudies",inputs:{length:200}}]});
   box.appendChild(sc);
  });
 }
