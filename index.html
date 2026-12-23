@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>9K Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0f17;--card:#121a26;--line:#223047;--ink:#e6edf6;--mut:#8ea0b8;--buy:#19c39c;--sell:#ff5d6c;--gold:#f5b942}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b0f17ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1280px;margin:0 auto;padding:0 14px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:10px 0}
+.brand{font-weight:700;font-size:20px;color:var(--gold)}
+.px{font-size:26px;font-weight:700}
+.chg{font-weight:600}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#666}
+.live .dot{background:var(--buy);box-shadow:0 0 8px var(--buy)}
+.stale .dot{background:var(--gold)}.off .dot{background:var(--sell)}
+.kv{color:var(--mut);font-size:13px}.kv b{color:var(--ink);font-size:15px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+nav a{flex:none;color:var(--mut);text-decoration:none;padding:6px 12px;border-radius:20px;border:1px solid var(--line);font-size:14px}
+nav a:hover{color:var(--ink)}
+h2{font-size:19px;margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ch-h{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;gap:8px}
+.ch-h b{font-size:15px}
+.bar{height:6px;background:var(--sell);border-radius:3px;overflow:hidden;margin:0 12px 6px}
+.bar i{display:block;height:100%;background:var(--buy)}
+.why{color:var(--mut);font-size:12px;padding:0 12px 8px;min-height:18px}
+.tv{height:300px}
+.pill{font-weight:700;padding:2px 10px;border-radius:12px;font-size:13px;white-space:nowrap}
+.b{background:#19c39c22;color:var(--buy)}.s{background:#ff5d6c22;color:var(--sell)}.n{background:#ffffff14;color:var(--mut)}
+.verdict{padding:14px 16px;font-size:16px}
+.verdict big{display:block;font-size:24px;font-weight:700;margin-bottom:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mut);font-weight:600;font-size:13px}
+.scroll{overflow-x:auto}
+.pos{color:var(--buy)}.neg{color:var(--sell)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{padding:12px 14px}.stat span{color:var(--mut);font-size:13px;display:block}.stat b{font-size:22px}
+#setup{display:none;padding:16px;margin-top:14px;border-color:var(--gold)}
+#setup input{width:100%;font-size:16px;padding:10px;border-radius:8px;border:1px solid var(--line);background:#0b0f17;color:var(--ink);margin:4px 0 10px}
+button{font:inherit;font-weight:600;background:var(--gold);color:#111;border:0;border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer}
+.ghost{background:transparent;color:var(--mut);border:1px solid var(--line)}
+.demo{color:var(--gold);font-size:13px}
+footer{color:var(--mut);font-size:12px;padding:30px 0}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top">
+  <span class="brand">9K Dashboard</span>
+  <span><span class="px" id="px">—</span> <span class="chg" id="chg"></span></span>
+  <span class="kv">ทุน <b id="bal">—</b></span>
+  <span class="kv">ทุนจริงตอนนี้ <b id="eq">—</b></span>
+  <span class="kv">ไม้เปิดอยู่ <b id="npos">—</b></span>
+  <span id="st" class="kv off"><span class="dot"></span><span id="stx">ยังไม่เชื่อมต่อ</span></span>
+ </div>
+ <nav><a href="#charts">กราฟ 4 ไทม์เฟรม</a><a href="#room">ห้องประชุม</a><a href="#positions">ไม้ที่เปิด</a><a href="#monthly">ผลรายเดือน</a><a href="#" id="cfg">ตั้งค่า</a></nav>
+</div></header>
+
+<main class="wrap">
+<section id="setup" class="card">
+ <b>เชื่อมกับ MT5</b>
+ <p class="kv">ใส่ค่าเดียวกับที่ตั้งใน EA "9K Reporter" ค่าจะเก็บไว้ในเครื่องนี้เท่านั้น ไม่ขึ้นไปบนเว็บ</p>
+ <label>URL ฐานข้อมูล Firebase<input id="iurl" placeholder="https://....firebasedatabase.app" autocomplete="off"></label>
+ <label>รหัสห้อง<input id="ikey" autocomplete="off"></label>
+ <button id="save">บันทึก</button> <button class="ghost" id="cancel">ปิด</button>
+</section>
+
+<h2 id="charts">กราฟทอง 4 ไทม์เฟรม <span class="demo" id="demo1"></span></h2>
+<div class="grid" id="chgrid"></div>
+
+<h2 id="room">ห้องประชุม 9K</h2>
+<div class="card verdict" id="verdict"><big>—</big><span class="kv">รอข้อมูล</span></div>
+<div class="card scroll" style="margin-top:10px"><table>
+ <thead><tr><th>ระบบ</th><th>สถานะ</th><th>วันนี้</th><th>เดือนนี้</th><th>ทั้งปี</th><th>ชนะ/แพ้</th></tr></thead>
+ <tbody id="sys"></tbody></table></div>
+
+<h2 id="positions">ไม้ที่เปิดอยู่</h2>
+<div class="card scroll"><table>
+ <thead><tr><th>ระบบ</th><th>ทาง</th><th>Lot</th><th>จุดเข้า</th><th>SL</th><th>TP</th><th>กำไร/ขาดทุน</th></tr></thead>
+ <tbody id="pos"></tbody></table></div>
+
+<h2 id="monthly">ผลรายเดือน (ทุกระบบรวมกัน)</h2>
+<div class="stats" id="ystats"></div>
+<div class="card scroll" style="margin-top:10px"><table>
+ <thead><tr><th>เดือน</th><th>ไม้</th><th>ชนะ</th><th>แพ้</th><th>สุทธิ</th><th>สะสม</th></tr></thead>
+ <tbody id="mon"></tbody></table></div>
+
+<footer>ข้อมูลส่งมาจาก MT5 ในคอมผ่าน EA "9K Reporter" (ไม่เทรด แค่รายงาน) · กราฟจาก TradingView ราคา OANDA อาจต่างจาก Exness เล็กน้อย · ไม่ใช่คำแนะนำการลงทุน</footer>
+</main>
+
+<script src="https://s3.tradingview.com/tv.js"></script>
+<script>
+{
+const TF=[["M5","5"],["M15","15"],["H1","60"],["H4","240"]];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=(v,cur)=>(v>0?"+":"")+Number(v).toLocaleString("th-TH",{minimumFractionDigits:2,maximumFractionDigits:2})+(cur?" "+cur:"");
+const cls=v=>v>0?"pos":v<0?"neg":"";
+let cfg={};try{cfg=JSON.parse(localStorage.getItem("9kcfg")||"{}")}catch(e){}
+let live=null,stat=null,cur="";
+
+// --- กราฟ
+$("chgrid").innerHTML=TF.map(([n])=>`<div class="card"><div class="ch-h"><b>XAUUSD · ${n}</b><span class="pill n" id="p${n}">—</span></div><div class="bar"><i id="g${n}" style="width:50%"></i></div><div class="why" id="w${n}"></div><div class="tv" id="tv${n}"></div></div>`).join("");
+function charts(){
+ if(!window.TradingView)return setTimeout(charts,500);
+ TF.forEach(([n,iv])=>new TradingView.widget({container_id:"tv"+n,symbol:"OANDA:XAUUSD",interval:iv,theme:"dark",style:"1",locale:"th_TH",autosize:true,hide_top_toolbar:true,hide_legend:false,allow_symbol_change:false,save_image:false,timezone:"Asia/Bangkok",studies:["MAExp@tv-basicstudies"]}));
+}
+charts();
+
+// --- ตั้งค่า
+function showSetup(v){$("setup").style.display=v?"block":"none";$("iurl").value=cfg.url||"";$("ikey").value=cfg.key||""}
+$("cfg").onclick=e=>{e.preventDefault();showSetup(true)};
+$("cancel").onclick=()=>showSetup(false);
+$("save").onclick=()=>{cfg={url:$("iurl").value.trim().replace(/\/+$/,""),key:$("ikey").value.trim()};try{localStorage.setItem("9kcfg",JSON.stringify(cfg))}catch(e){}showSetup(false);poll(true)};
+
+// --- วาด
+function render(){
+ const L=live,S=stat;
+ if(L){
+  cur=L.cur||"";
+  const mid=(L.bid+L.ask)/2,ch=mid-L.dayOpen;
+  $("px").textContent=mid.toFixed(2);
+  $("chg").innerHTML=`<span class="${cls(ch)}">${ch>=0?"+":""}${ch.toFixed(2)} (${(ch/L.dayOpen*100).toFixed(2)}%)</span>`;
+  $("bal").textContent=money(L.bal,cur).replace("+","");$("eq").textContent=money(L.eq,cur).replace("+","");
+  $("npos").textContent=L.pos.length;
+  L.bias.forEach(b=>{const p=$("p"+b.tf);if(!p)return;const side=b.buy>=55?"b":b.buy<=45?"s":"n";
+   p.className="pill "+side;p.textContent=side=="b"?b.buy+"% ฝั่งซื้อ":side=="s"?(100-b.buy)+"% ฝั่งขาย":"กลางๆ "+b.buy+"%";
+   $("g"+b.tf).style.width=b.buy+"%";$("w"+b.tf).textContent=b.why||""});
+  $("pos").innerHTML=L.pos.length?L.pos.map(p=>`<tr><td>${esc(p.sys)}</td><td><span class="pill ${p.dir>0?"b":"s"}">${p.dir>0?"BUY":"SELL"}</span></td><td>${p.lot}</td><td>${p.e.toFixed(2)}</td><td>${p.sl?p.sl.toFixed(2):"-"}</td><td>${p.tp?p.tp.toFixed(2):"-"}</td><td class="${cls(p.pl)}">${money(p.pl,cur)}</td></tr>`).join(""):`<tr><td colspan="7" class="kv">ไม่มีไม้เปิด</td></tr>`;
+ }
+ // ห้องประชุม
+ const names=S?S.sys.map(s=>s.n):[];
+ let up=0,dn=0,wait=0;
+ const rows=(S?S.sys:[]).map(s=>{
+  const p=L?L.pos.find(x=>x.sys==s.n):null,o=L?L.ord.find(x=>x.sys==s.n):null;
+  let st=`<span class="pill n">รอสัญญาณ</span>`;
+  if(p){p.dir>0?up++:dn++;st=`<span class="pill ${p.dir>0?"b":"s"}">${p.dir>0?"ถือ BUY":"ถือ SELL"} ${money(p.pl,"")}</span>`}
+  else if(o){st=`<span class="pill ${o.dir>0?"b":"s"}">ตั้งรอ ${o.dir>0?"BUY":"SELL"} ${o.e.toFixed(2)}</span>`}
+  else wait++;
+  return `<tr><td>${esc(s.n)}</td><td>${st}</td><td class="${cls(s.day)}">${money(s.day,"")}</td><td class="${cls(s.mon)}">${money(s.mon,"")}</td><td class="${cls(s.yr)}">${money(s.yr,"")}</td><td>${s.w}/${s.l}</td></tr>`}).join("");
+ $("sys").innerHTML=rows||`<tr><td colspan="6" class="kv">รอข้อมูลจาก MT5</td></tr>`;
+ if(L){
+  const avg=Math.round(L.bias.reduce((a,b)=>a+b.buy,0)/L.bias.length);
+  const big=L.bias.filter(b=>b.tf=="H1"||b.tf=="H4"),small=L.bias.filter(b=>b.tf=="M5"||b.tf=="M15");
+  const bigB=big.reduce((a,b)=>a+b.buy,0)/big.length,smB=small.reduce((a,b)=>a+b.buy,0)/small.length;
+  let head,cl,txt;
+  if(avg>=60){head="เอียงฝั่งซื้อ "+avg+"%";cl="pos"}else if(avg<=40){head="เอียงฝั่งขาย "+(100-avg)+"%";cl="neg"}else{head="ยังไม่ชัด ("+avg+"% ซื้อ)";cl=""}
+  txt=(bigB>=55&&smB<=45)?"ภาพใหญ่ขึ้น แต่กราฟเล็กกำลังย่อ — รอจังหวะย่อจบก่อนซื้อ":(bigB<=45&&smB>=55)?"ภาพใหญ่ลง แต่กราฟเล็กกำลังเด้ง — รอเด้งจบก่อนขาย":(Math.abs(bigB-50)<6)?"ไทม์เฟรมใหญ่ยังไม่เลือกทาง ระวังกราฟแกว่ง":"ไทม์เฟรมใหญ่และเล็กไปทางเดียวกัน";
+  $("verdict").innerHTML=`<big class="${cl}">${head}</big>${txt} · ระบบถือ BUY ${up} · ถือ SELL ${dn} · รอ ${wait}`;
+ }
+ // รายเดือน
+ if(S){
+  let c=0;const ms=S.months.filter(m=>m.m.startsWith(String(S.year)));
+  const tN=ms.reduce((a,m)=>a+m.n,0),tW=ms.reduce((a,m)=>a+m.w,0),tL=ms.reduce((a,m)=>a+m.l,0);
+  $("ystats").innerHTML=[["สุทธิปีนี้",money(S.yrNet,cur),cls(S.yrNet)],["ไม้ทั้งหมด",tN,""],["ชนะ / แพ้",tW+" / "+tL,""],["ขาดทุนสะสมลึกสุด",money(-S.dd,cur),"neg"],["กำไรต่อเนื่องสูงสุด",money(S.runup,cur),"pos"]]
+   .map(([k,v,c])=>`<div class="card stat"><span>${k}</span><b class="${c}">${v}</b></div>`).join("");
+  $("mon").innerHTML=S.months.map(m=>{c+=m.net;return `<tr><td>${esc(m.m)}</td><td>${m.n}</td><td>${m.w}</td><td>${m.l}</td><td class="${cls(m.net)}">${money(m.net,"")}</td><td class="${cls(c)}">${money(c,"")}</td></tr>`}).join("")||`<tr><td colspan="6" class="kv">ยังไม่มีไม้ที่ปิด</td></tr>`;
+ }
+}
+
+function status(){
+ const el=$("st");
+ if(!cfg.url||!cfg.key){el.className="kv off";$("stx").textContent=demo?"ตัวอย่าง (ยังไม่เชื่อม MT5)":"ยังไม่เชื่อมต่อ";return}
+ if(!live){el.className="kv off";$("stx").textContent="รอข้อมูลจาก MT5";return}
+ const age=Math.round(Date.now()/1000-live.t);
+ el.className="kv "+(age<20?"live":age<120?"stale":"off");
+ $("stx").textContent=age<20?"สด · อัปเดต "+age+" วิที่แล้ว":age<120?"ช้า · "+age+" วิที่แล้ว":"ขาดการเชื่อมต่อ · ล่าสุด "+new Date(live.t*1000).toLocaleString("th-TH");
+}
+
+// --- ดึงข้อมูล
+let demo=false,lastStat=0;
+async function get(p){const r=await fetch(`${cfg.url}/9k/${encodeURIComponent(cfg.key)}/${p}.json`,{cache:"no-store"});if(!r.ok)throw r.status;return r.json()}
+async function poll(force){
+ if(!cfg.url||!cfg.key){loadDemo();return}
+ demo=false;$("demo1").textContent="";
+ try{const l=await get("live");if(l)live=l}catch(e){}
+ if(force||Date.now()-lastStat>30000){try{const s=await get("stat");if(s){stat=s;lastStat=Date.now()}}catch(e){}}
+ render();status();
+}
+function loadDemo(){
+ demo=true;$("demo1").textContent="· ตัวเลขด้านล่างเป็นตัวอย่าง จนกว่าจะเชื่อม MT5";
+ const now=Date.now()/1000;
+ live={t:now,sym:"XAUUSDm",bid:3604.1,ask:3604.4,dayOpen:3598.2,dayHigh:3611,dayLow:3592,bal:1000,eq:1012.4,cur:"USD",
+  bias:[{tf:"M5",buy:38,why:"ใต้ EMA200 · ยอด/ก้นต่ำลง"},{tf:"M15",buy:52,why:"เหนือ EMA200"},{tf:"H1",buy:75,why:"เหนือ EMA200 · ยอด/ก้นยกสูง"},{tf:"H4",buy:80,why:"เหนือ EMA200 · ยอด/ก้นยกสูง · ทะลุยอดล่าสุด"}],
+  pos:[{sys:"Pro Max",dir:1,lot:0.05,e:3601.2,sl:3594.8,tp:3620.4,pl:14.5}],ord:[{sys:"Trap",dir:-1,e:3612.5,sl:3618,tp:3596}]};
+ stat={year:2026,sys:["Pro Max","Pro M5","Trap","Trend","Swift","Consensus","PB3","MP2","Burst","Universe"].map((n,i)=>({n,day:[14.5,0,-8.2,0,6,0,0,0,0,0][i],mon:[120,-30,45,10,-12,25,0,8,0,-5][i],yr:[640,-80,210,95,-40,130,20,35,0,-5][i],w:[30,8,15,9,6,12,2,4,0,0][i],l:[18,12,9,7,8,8,2,3,0,1][i]})),
+  months:["01","02","03","04","05","06","07","08","09","10","11","12"].map((m,i)=>({m:"2026-"+m,n:20+i%5,w:11+i%4,l:9-i%3,net:[85,-40,120,60,-25,90,45,-30,110,70,15,100][i]})),yrNet:600,dd:95,runup:420};
+ render();status();
+}
+poll(true);
+setInterval(()=>poll(false),3000);
+setInterval(status,1000);
+if(!cfg.url)showSetup(false);
+}
+</script>
+</body>
+</html>
