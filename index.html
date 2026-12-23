@@ -98,7 +98,6 @@ footer{color:var(--mut);font-size:12px;padding:30px 0}
 <footer>ข้อมูลส่งมาจาก MT5 ในคอมผ่าน EA "9K Reporter" (ไม่เทรด แค่รายงาน) · กราฟจาก TradingView ราคา OANDA อาจต่างจาก Exness เล็กน้อย · ไม่ใช่คำแนะนำการลงทุน</footer>
 </main>
 
-<script src="https://s3.tradingview.com/tv.js"></script>
 <script>
 {
 const TF=[["M5","5"],["M15","15"],["H1","60"],["H4","240"]];
@@ -112,8 +111,14 @@ let live=null,stat=null,cur="";
 // --- กราฟ
 $("chgrid").innerHTML=TF.map(([n])=>`<div class="card"><div class="ch-h"><b>XAUUSD · ${n}</b><span class="pill n" id="p${n}">—</span></div><div class="bar"><i id="g${n}" style="width:50%"></i></div><div class="why" id="w${n}"></div><div class="tv" id="tv${n}"></div></div>`).join("");
 function charts(){
- if(!window.TradingView)return setTimeout(charts,500);
- TF.forEach(([n,iv])=>new TradingView.widget({container_id:"tv"+n,symbol:"OANDA:XAUUSD",interval:iv,theme:"dark",style:"1",locale:"th_TH",autosize:true,hide_top_toolbar:true,hide_legend:false,allow_symbol_change:false,save_image:false,timezone:"Asia/Bangkok",studies:["MAExp@tv-basicstudies"]}));
+ TF.forEach(([n,iv])=>{
+  const box=$("tv"+n);box.className="tv tradingview-widget-container";
+  box.innerHTML='<div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>';
+  const sc=document.createElement("script");sc.async=true;
+  sc.src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+  sc.textContent=JSON.stringify({symbol:"OANDA:XAUUSD",interval:iv,timezone:"Asia/Bangkok",theme:"dark",style:"1",locale:"th_TH",autosize:true,hide_top_toolbar:true,hide_side_toolbar:true,allow_symbol_change:false,save_image:false,backgroundColor:"#121a26",gridColor:"rgba(255,255,255,0.04)",studies:["STD;EMA"]});
+  box.appendChild(sc);
+ });
 }
 charts();
 
