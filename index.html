@@ -108,6 +108,7 @@ const cls=v=>v>0?"pos":v<0?"neg":"";
 let cfg={};try{cfg=JSON.parse(localStorage.getItem("9kcfg")||"{}")}catch(e){}
 // ลิงก์ตั้งค่าครั้งเดียว: #c=<url>|<key> → เก็บในเครื่องแล้วลบออกจากแถบที่อยู่
 if(location.hash.startsWith("#c=")){const[u,k]=decodeURIComponent(location.hash.slice(3)).split("|");if(u&&k){cfg={url:u.replace(/\/+$/,""),key:k};try{localStorage.setItem("9kcfg",JSON.stringify(cfg))}catch(e){}}history.replaceState(null,"",location.pathname)}
+addEventListener("hashchange",()=>{if(location.hash.startsWith("#c="))location.reload()});
 let live=null,stat=null,cur="";
 
 // --- กราฟ
@@ -190,8 +191,8 @@ async function get(p){const r=await fetch(`${cfg.url}/9k/${encodeURIComponent(cf
 async function poll(force){
  if(!cfg.url||!cfg.key){loadDemo();return}
  demo=false;$("demo1").textContent="";
- try{const l=await get("live");if(l)live=l}catch(e){}
- if(force||Date.now()-lastStat>30000){try{const s=await get("stat");if(s){stat=s;lastStat=Date.now()}}catch(e){}}
+ try{const l=await get("live");if(l)live={...l,pos:l.pos||[],ord:l.ord||[],bias:l.bias||[]}}catch(e){}
+ if(force||Date.now()-lastStat>30000){try{const s=await get("stat");if(s){stat={...s,sys:s.sys||[],months:s.months||[]};lastStat=Date.now()}}catch(e){}}
  render();status();
 }
 function loadDemo(){
