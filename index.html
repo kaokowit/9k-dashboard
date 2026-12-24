@@ -106,6 +106,8 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const money=(v,cur)=>(v>0?"+":"")+Number(v).toLocaleString("th-TH",{minimumFractionDigits:2,maximumFractionDigits:2})+(cur?" "+cur:"");
 const cls=v=>v>0?"pos":v<0?"neg":"";
 let cfg={};try{cfg=JSON.parse(localStorage.getItem("9kcfg")||"{}")}catch(e){}
+// ลิงก์ตั้งค่าครั้งเดียว: #c=<url>|<key> → เก็บในเครื่องแล้วลบออกจากแถบที่อยู่
+if(location.hash.startsWith("#c=")){const[u,k]=decodeURIComponent(location.hash.slice(3)).split("|");if(u&&k){cfg={url:u.replace(/\/+$/,""),key:k};try{localStorage.setItem("9kcfg",JSON.stringify(cfg))}catch(e){}}history.replaceState(null,"",location.pathname)}
 let live=null,stat=null,cur="";
 
 // --- กราฟ
