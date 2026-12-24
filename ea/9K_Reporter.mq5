@@ -107,7 +107,7 @@ string LiveJson()
    for(int k = 0; k < 4; k++)
    {
       string why; int b = Bias(k, why);
-      s += (k ? "," : "") + "{\"tf\":" + J(TfName[k]) + ",\"buy\":" + IntegerToString(b) + ",\"why\":" + J(why) + "}";
+      s += (k > 0 ? "," : "") + "{\"tf\":" + J(TfName[k]) + ",\"buy\":" + IntegerToString(b) + ",\"why\":" + J(why) + "}";
    }
    s += "],";
    //--- ไม้ที่เปิดอยู่
@@ -119,7 +119,7 @@ string LiveJson()
       if(!PositionSelectByTicket(tk)) continue;
       long mg = PositionGetInteger(POSITION_MAGIC);
       int si = SysIdx(mg);
-      s += (c++ ? "," : "") + "{\"sys\":" + J(si >= 0 ? SysName[si] : (mg == 0 ? "มือ" : "magic " + IntegerToString(mg))) +
+      s += (c++ > 0 ? "," : "") + "{\"sys\":" + J(si >= 0 ? SysName[si] : (mg == 0 ? "มือ" : "magic " + IntegerToString(mg))) +
            ",\"sym\":" + J(PositionGetString(POSITION_SYMBOL)) +
            ",\"dir\":" + (PositionGetInteger(POSITION_TYPE) == POSITION_TYPE_BUY ? "1" : "-1") +
            ",\"lot\":" + N(PositionGetDouble(POSITION_VOLUME)) +
@@ -141,7 +141,7 @@ string LiveJson()
       int si = SysIdx(mg);
       ENUM_ORDER_TYPE ot = (ENUM_ORDER_TYPE)OrderGetInteger(ORDER_TYPE);
       bool buy = ot == ORDER_TYPE_BUY_LIMIT || ot == ORDER_TYPE_BUY_STOP || ot == ORDER_TYPE_BUY_STOP_LIMIT;
-      s += (c++ ? "," : "") + "{\"sys\":" + J(si >= 0 ? SysName[si] : "magic " + IntegerToString(mg)) +
+      s += (c++ > 0 ? "," : "") + "{\"sys\":" + J(si >= 0 ? SysName[si] : "magic " + IntegerToString(mg)) +
            ",\"dir\":" + (buy ? "1" : "-1") + ",\"e\":" + N(OrderGetDouble(ORDER_PRICE_OPEN)) +
            ",\"sl\":" + N(OrderGetDouble(ORDER_SL)) + ",\"tp\":" + N(OrderGetDouble(ORDER_TP)) + "}";
    }
@@ -185,7 +185,7 @@ string StatJson()
    string s = "{\"t\":" + IntegerToString((long)TimeGMT()) + ",\"year\":" + IntegerToString(y) + ",\"sys\":[";
    for(int i = 0; i < ns; i++)
    {
-      s += (i ? "," : "") + "{\"n\":" + J(SysName[i]) + ",\"day\":" + N(sDay[i]) + ",\"mon\":" + N(sMon[i]) + ",\"yr\":" + N(sYr[i]) +
+      s += (i > 0 ? "," : "") + "{\"n\":" + J(SysName[i]) + ",\"day\":" + N(sDay[i]) + ",\"mon\":" + N(sMon[i]) + ",\"yr\":" + N(sYr[i]) +
            ",\"cnt\":" + IntegerToString(sN[i]) + ",\"w\":" + IntegerToString(sW[i]) + ",\"l\":" + IntegerToString(sL[i]) + "}";
    }
    s += "],\"months\":[";
@@ -194,7 +194,7 @@ string StatJson()
    {
       if(mN[k] == 0) continue;
       int yy = y - 1 + k / 12, mm = k % 12 + 1;
-      s += (c++ ? "," : "") + "{\"m\":" + J(StringFormat("%04d-%02d", yy, mm)) + ",\"net\":" + N(mNet[k]) + ",\"n\":" + IntegerToString(mN[k]) +
+      s += (c++ > 0 ? "," : "") + "{\"m\":" + J(StringFormat("%04d-%02d", yy, mm)) + ",\"net\":" + N(mNet[k]) + ",\"n\":" + IntegerToString(mN[k]) +
            ",\"w\":" + IntegerToString(mW[k]) + ",\"l\":" + IntegerToString(mL[k]) + "}";
    }
    s += "],\"yrNet\":" + N(cum) + ",\"dd\":" + N(dd) + ",\"runup\":" + N(ru) + "}";
