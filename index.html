@@ -75,6 +75,8 @@ footer{color:var(--mut);font-size:12px;padding:30px 0}
  <button id="save">บันทึก</button> <button class="ghost" id="cancel">ปิด</button>
 </section>
 
+<h2>สรุปง่ายๆ ตอนนี้</h2>
+<div id="easy" style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:14px"><div class="card stat"><span>รอข้อมูลจาก MT5</span></div></div>
 <h2 id="charts">กราฟทอง 4 ไทม์เฟรม <span class="demo" id="demo1"></span></h2>
 <div class="grid" id="chgrid"></div>
 
@@ -146,6 +148,17 @@ function render(){
    $("g"+b.tf).style.width=b.buy+"%";$("w"+b.tf).textContent=b.why||""});
   $("pos").innerHTML=L.pos.length?L.pos.map(p=>`<tr><td>${esc(p.sys)}</td><td><span class="pill ${p.dir>0?"b":"s"}">${p.dir>0?"BUY":"SELL"}</span></td><td>${p.lot}</td><td>${p.e.toFixed(2)}</td><td>${p.sl?p.sl.toFixed(2):"-"}</td><td>${p.tp?p.tp.toFixed(2):"-"}</td><td class="${cls(p.pl)}">${money(p.pl,cur)}</td></tr>`).join(""):`<tr><td colspan="7" class="kv">ไม่มีไม้เปิด</td></tr>`;
  }
+ // สรุปง่ายๆ
+ if(L&&L.bias.length){
+  const up=L.bias.filter(b=>b.buy>=55).length,dn=L.bias.filter(b=>b.buy<=45).length,all=L.bias.length;
+  const dir=up==all?["ขึ้นทุกกราฟ","pos"]:dn==all?["ลงทุกกราฟ","neg"]:["ยังไม่ไปทางเดียวกัน",""];
+  const mo=S&&S.months.length?S.months[S.months.length-1]:null;
+  const box=(t,v,c,sub)=>`<div class="card stat"><span>${t}</span><b class="${c}">${v}</b><span>${sub}</span></div>`;
+  $("easy").innerHTML=box("เงินในบัญชี"+(L.real===false?" (ทดลอง)":L.real?" (จริง)":""),money(L.bal,cur).replace("+",""),"","หน่วยเดียวกับ MT5")
+   +(mo?box("เดือนนี้"+(mo.net<0?" ขาดทุน":" กำไร"),money(mo.net,cur),cls(mo.net),`${mo.n} ไม้ · ชนะ ${mo.w} · แพ้ ${mo.l}`):"")
+   +box("ไม้ที่เปิดอยู่",L.pos.length+" ไม้","",L.pos.length?"ดูรายละเอียดด้านล่าง":"ตอนนี้ไม่มีไม้ค้าง")
+   +box("ทิศทางกราฟ",dir[0],dir[1],`ขึ้น ${up} · ลง ${dn} · กลางๆ ${all-up-dn} (จาก ${all} กราฟ)`);
+ }
  // ห้องประชุม
  const names=S?S.sys.map(s=>s.n):[];
  let up=0,dn=0,wait=0;
@@ -164,6 +177,7 @@ function render(){
   let head,cl,txt;
   if(avg>=60){head="เอียงฝั่งซื้อ "+avg+"%";cl="pos"}else if(avg<=40){head="เอียงฝั่งขาย "+(100-avg)+"%";cl="neg"}else{head="ยังไม่ชัด ("+avg+"% ซื้อ)";cl=""}
   txt=(bigB>=55&&smB<=45)?"ภาพใหญ่ขึ้น แต่กราฟเล็กกำลังย่อ — รอจังหวะย่อจบก่อนซื้อ":(bigB<=45&&smB>=55)?"ภาพใหญ่ลง แต่กราฟเล็กกำลังเด้ง — รอเด้งจบก่อนขาย":(Math.abs(bigB-50)<6)?"ไทม์เฟรมใหญ่ยังไม่เลือกทาง ระวังกราฟแกว่ง":"ไทม์เฟรมใหญ่และเล็กไปทางเดียวกัน";
+  if((bigB>=55&&smB<=45)||(bigB<=45&&smB>=55)){head="กราฟเล็กกับกราฟใหญ่สวนกัน";cl=""}
   $("verdict").innerHTML=`<big class="${cl}">${head}</big>${txt} · ระบบถือ BUY ${up} · ถือ SELL ${dn} · รอ ${wait}`;
  }
  // รายเดือน
