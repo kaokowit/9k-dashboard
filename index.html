@@ -134,7 +134,7 @@ nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 <div class="tradingview-widget-container" style="margin-top:14px"><div class="tradingview-widget-container__widget"></div>
 <script src="https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js" async>{"symbol":"OANDA:XAUUSD","width":"100%","colorTheme":"dark","isTransparent":true,"locale":"th_TH"}</script></div>
 
-<div class="card" style="padding:12px 14px;margin-top:10px"><b>ผลทดสอบย้อนหลัง ไม่ใช่เงินจริง</b> — สคริปต์ 9K Pro Max MTF v2.0 บน TradingView (XAUUSD OANDA กราฟ 15 นาที) · <span id="period">—</span> · ทุนเริ่ม 10,000 USD · เสี่ยงไม้ละ 3% ของยอดเงินตอนเปิดไม้ (ทบต้น) · ข้อมูลเป็นภาพ ณ เวลาที่ดึง <b>ยังไม่อัปเดตเอง</b> (มีแค่ราคาด้านบนที่สด)</div>
+<div class="card" style="padding:12px 14px;margin-top:10px"><b>ผลทดสอบย้อนหลัง ไม่ใช่เงินจริง</b> — สคริปต์ 9K Pro Max MTF v2.0 บน TradingView (XAUUSD OANDA กราฟ 15 นาที) · <span id="period">—</span> · ทุนเริ่ม 10,000 USD · เสี่ยงไม้ละ 3% ของยอดเงินตอนเปิดไม้ (ทบต้น) · <span id="mode">—</span></div>
 <div class="stats" id="tiles" style="margin-top:12px"></div>
 <div class="card pad" style="margin-top:12px"><div class="row"><b>การเติบโตของพอร์ต</b><div class="seg" id="rng"><button data-d="30">1 เดือน</button><button data-d="90">3 เดือน</button><button data-d="0" class="on">ทั้งหมด</button></div></div>
 <canvas id="eqc" class="chart" style="height:250px"></canvas><div class="kv">ย่อตัวจากจุดสูงสุด (%)</div><canvas id="ddc" class="chart" style="height:90px"></canvas></div>
@@ -214,7 +214,8 @@ function render(){
  hist.reverse();
  const n=data.trades.length,net=bal-START,first=data.trades[0][0]*60,days=Math.round((data.asof-first)/86400);
  $("bal").textContent=f(bal)+" USD";$("net").innerHTML=sg(net);$("npos").textContent=data.open.length;
- $("asof").textContent="TradingView · ดึงเมื่อ "+when(data.asof);
+ $("asof").textContent="TradingView · "+(data.auto?"อัปเดตล่าสุด ":"ดึงเมื่อ ")+when(data.asof);
+ $("mode").innerHTML=data.auto?"<b>อัปเดตเองเมื่อแท่ง 15 นาทีปิด</b>":"ข้อมูลเป็นภาพ ณ เวลาที่ดึง <b>ยังไม่อัปเดตเอง</b> (มีแค่ราคาด้านบนที่สด)";
  $("period").innerHTML=`${when(first).split(" ").slice(0,2).join(" ")} – ${when(data.asof).split(" ").slice(0,2).join(" ")} = <b>${days} วัน</b>`;
  const pct=net/START*100,aw=gp/hist.filter(h=>h.v>0).length,al=gl/hist.filter(h=>h.v<=0).length,pf=gl?gp/gl:0;
  $("hero").innerHTML=`<div class="kv">ยอดเงินตอนนี้ (พอร์ตทดสอบ ไม่ใช่เงินจริง)</div><div class="big">${f(bal)} <span class="kv">USD</span></div><span class="tag ${net>=0?"g":"r"}">${net>=0?"▲ +":"▼ "}${f(net)} USD</span><span class="tag ${net>=0?"g":"r"}">${net>=0?"+":""}${f(pct,1)}%</span><div class="kv" style="margin-top:10px">เริ่ม 10,000 · เสี่ยง 3% ต่อไม้ ทบต้น · ${days} วัน · ย่อลึกสุด <b class="neg">${f(ddp,1)}%</b></div>`;
@@ -356,12 +357,32 @@ $("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.datas
  on("tabs",b);document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id=="v-"+b.dataset.v));$("tip").style.display="none";scrollTo(0,0);draw();equity()};
 $("cancel").onclick=()=>showSetup(false);
 $("save").onclick=()=>{cfg={url:$("iurl").value.trim().replace(/\/+$/,""),key:$("ikey").value.trim()};try{localStorage.setItem("9kcfg",JSON.stringify(cfg))}catch(e){}showSetup(false);load()};
+// ข้อมูลใหม่ที่ TradingView ส่งเข้ามาทุกแท่ง 15 นาที (ผ่านการแจ้งเตือน)
+function merge(d,q){
+ const msgs=Object.values(q||{}).filter(m=>m&&m.v==1&&m.b).sort((a,b)=>a.b[0]-b.b[0]);
+ const have=new Set(d.trades.map(t=>t[0]+"-"+t[2]));let last=null;
+ for(const m of msgs){
+  for(const x of m.x||[]){const k=x[0]+"-"+x[2];if(!have.has(k)&&x[1]*60+900>d.asof-900){have.add(k);d.trades.push(x)}}
+  if(m.b[0]+900<=d.asof)continue;
+  last=m;
+  for(const g of d.latest){const w=g.w||(g.w=[]),step=g.step||900,p=w[w.length-1],b=m.b;
+   if(p&&Math.floor(p[0]/step)==Math.floor(b[0]/step)){p[2]=Math.max(p[2],b[2]);p[3]=Math.min(p[3],b[3]);p[4]=b[4]}else w.push(b.slice())}
+ }
+ if(!last)return d;
+ d.open=last.o||[];d.asof=last.b[0]+900;d.auto=true;
+ d.latest.forEach(g=>{const o=d.open.find(o=>SYS[o[1]-1]==g.n);
+  if(o){const[t0,,dir,hit,e,sl,now,t1,t2,t3]=o;Object.assign(g,{st:1,d:dir,hit,e,sl,now,t1,t2,t3,t:t0*60+900})}
+  else{g.st=2;g.w=g.w.slice(-60)}
+  if(g.w.length>1500)g.w=g.w.slice(-1500)});
+ return d;
+}
 async function load(){
  if(!cfg.url||!cfg.key){$("msg").textContent="เครื่องนี้ยังไม่ได้เชื่อม ให้เปิดลิงก์ตั้งค่าหนึ่งครั้ง";return}
  try{
   const r=await fetch(`${cfg.url}/9k/${encodeURIComponent(cfg.key)}/tv.json`,{cache:"no-store"});if(!r.ok)throw 0;
   const d=await r.json();if(!d){$("msg").textContent="ยังไม่มีข้อมูล";return}
   d.open=d.open||[];
+  if(d.feed)try{const q=await fetch(`${cfg.url}/9k/${encodeURIComponent(d.feed)}/q.json`,{cache:"no-store"});if(q.ok)merge(d,await q.json())}catch(e){}
   if(!data||d.asof!=data.asof){data=d;render()}
   $("msg").textContent="";
  }catch(e){$("msg").textContent="โหลดข้อมูลไม่สำเร็จ จะลองใหม่"}
