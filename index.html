@@ -56,6 +56,52 @@ footer{color:var(--mut);font-size:12px;padding:30px 0}
 #chgrid select{background:#0b0f17;color:inherit;border:1px solid #2a3547;border-radius:8px;padding:4px 8px;font:inherit;font-weight:700}
 #chgrid canvas{display:block;width:100%;aspect-ratio:1/1;margin:8px 0}
 .lv{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;padding:0 12px 10px}
+
+:root{--bg:#090d15;--card:#111927;--card2:#0e1521;--line:#1f2b41;--ink:#e9eff8;--mut:#8ea0b8;--buy:#1fd1a5;--sell:#ff6473;--gold:#f7bd45}
+body{background:radial-gradient(900px 420px at 15% -5%,#1a2540 0,transparent 70%),radial-gradient(700px 380px at 95% 0,#2a2110 0,transparent 70%),var(--bg);min-height:100vh}
+.brand{letter-spacing:.3px;background:linear-gradient(90deg,#ffd97a,#f7a600);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{background:linear-gradient(180deg,#131c2c,var(--card2));box-shadow:0 6px 20px #0004}
+nav{gap:8px}
+nav button{flex:none;background:transparent;color:var(--mut);border:1px solid var(--line);border-radius:22px;padding:7px 15px;min-height:40px;font-size:14px}
+nav button.on{background:linear-gradient(90deg,#ffd97a,#f7a600);color:#151003;border-color:transparent}
+.view{display:none;animation:in .35s ease}.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.view{animation:none}}
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;margin-top:14px}
+@media(max-width:760px){.hero,.two{grid-template-columns:minmax(0,1fr)!important}}
+.heroc{padding:18px 20px}
+.big{font-size:clamp(34px,8vw,52px);font-weight:700;line-height:1.15}
+.tag{display:inline-block;padding:3px 12px;border-radius:20px;font-weight:700;font-size:14px;margin-right:6px}
+.tag.g{background:#1fd1a522;color:var(--buy)}.tag.r{background:#ff647322;color:var(--sell)}
+.donut{display:flex;align-items:center;justify-content:center;gap:18px;padding:16px;flex-wrap:wrap}
+.ring{width:140px;height:140px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ring div{width:104px;height:104px;border-radius:50%;background:#111927;display:grid;place-items:center;text-align:center;line-height:1.2}
+.ring b{font-size:26px;display:block}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+.stat{border-left:3px solid var(--line)}.stat.g{border-left-color:var(--buy)}.stat.r{border-left-color:var(--sell)}.stat.y{border-left-color:var(--gold)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{background:transparent;color:var(--mut);border:1px solid var(--line);min-height:36px;padding:4px 12px;font-size:13px}
+.seg button.on{background:#f7bd4522;color:var(--gold);border-color:var(--gold)}
+.pad{padding:14px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.chart{width:100%;display:block;touch-action:pan-y}
+.opens{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.op{padding:12px 14px}.op .kv{display:block}
+.steps{display:flex;gap:4px;margin-top:8px}.steps i{flex:1;height:7px;border-radius:4px;background:#25324a}.steps i.on{background:var(--buy)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal .h{text-align:center;color:var(--mut);font-size:12px}
+.day{aspect-ratio:1/1;border:1px solid var(--line);border-radius:9px;padding:4px 6px;font-size:12px;color:var(--mut);display:flex;flex-direction:column;justify-content:space-between;cursor:default;overflow:hidden}
+.day b{font-size:clamp(10px,2.4vw,16px);color:var(--ink);text-align:center}.day small{text-align:right;font-size:11px}
+.day.t{cursor:pointer}.day.sel{outline:2px solid var(--gold)}
+@media(max-width:520px){.day{padding:2px 3px}.day small{display:none}.cal{gap:3px}}
+.hb{display:grid;grid-template-columns:86px minmax(0,1fr) 120px;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+.hb .t{height:14px;border-radius:7px;background:#1a2438;overflow:hidden}.hb .t i{display:block;height:100%;border-radius:7px;transition:width .6s}
+.hb span:last-child{text-align:right;font-weight:600}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+select{background:#121a26;color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
+#tip{position:fixed;display:none;pointer-events:none;background:#0b0f17f2;border:1px solid var(--gold);border-radius:8px;padding:6px 10px;font-size:13px;z-index:9}
+.stat b span{display:inline;font-size:inherit}.stat b span.pos{color:var(--buy)}.stat b span.neg{color:var(--sell)}
+@media(min-width:761px){.day{aspect-ratio:auto;height:92px}}
+@media(max-width:600px){header .top .kv{display:none}.top{padding:8px 0}.day b{font-size:10px;letter-spacing:-.3px}}
 </style>
 </head>
 <body>
@@ -67,7 +113,7 @@ footer{color:var(--mut);font-size:12px;padding:30px 0}
   <span class="kv">ไม้เปิดอยู่ <b id="npos">—</b></span>
   <span class="kv" id="asof">ข้อมูลจาก TradingView</span>
  </div>
- <nav><a href="#port">พอร์ต</a><a href="#charts">กราฟ 10 ระบบ</a><a href="#positions">ไม้ที่เปิด</a><a href="#monthly">ผลรายเดือน</a><a href="#hist">ประวัติเทรด</a><a href="#" id="cfg">ตั้งค่า</a></nav>
+ <nav id="tabs"><button data-v="home" class="on">📊 ภาพรวม</button><button data-v="charts">🕯️ กราฟสัญญาณ</button><button data-v="cal">📅 ปฏิทินกำไร</button><button data-v="ana">🔍 วิเคราะห์</button><button data-v="log">🧾 ประวัติเทรด</button><button data-v="cfg">⚙️ ตั้งค่า</button></nav>
 </div></header>
 
 <main class="wrap">
@@ -79,32 +125,50 @@ footer{color:var(--mut);font-size:12px;padding:30px 0}
  <button id="save">บันทึก</button> <button class="ghost" id="cancel">ปิด</button>
 </section>
 
+<p id="msg" class="kv">กำลังโหลดข้อมูล…</p>
+
+<div class="view on" id="v-home">
+<div class="hero"><div class="card heroc" id="hero"></div><div class="card donut" id="donut"></div></div>
 <div class="tradingview-widget-container" style="margin-top:14px"><div class="tradingview-widget-container__widget"></div>
 <script src="https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js" async>{"symbol":"OANDA:XAUUSD","width":"100%","colorTheme":"dark","isTransparent":true,"locale":"th_TH"}</script></div>
 
 <div class="card" style="padding:12px 14px;margin-top:10px"><b>ผลทดสอบย้อนหลัง ไม่ใช่เงินจริง</b> — สคริปต์ 9K Pro Max MTF v2.0 บน TradingView (XAUUSD OANDA กราฟ 15 นาที) · <span id="period">—</span> · ทุนเริ่ม 10,000 USD · เสี่ยงไม้ละ 3% ของยอดเงินตอนเปิดไม้ (ทบต้น) · ข้อมูลเป็นภาพ ณ เวลาที่ดึง <b>ยังไม่อัปเดตเอง</b> (มีแค่ราคาด้านบนที่สด)</div>
-<p id="msg" class="kv">กำลังโหลดข้อมูล…</p>
+<div class="stats" id="tiles" style="margin-top:12px"></div>
+<div class="card pad" style="margin-top:12px"><div class="row"><b>การเติบโตของพอร์ต</b><div class="seg" id="rng"><button data-d="30">1 เดือน</button><button data-d="90">3 เดือน</button><button data-d="0" class="on">ทั้งหมด</button></div></div>
+<canvas id="eqc" class="chart" style="height:250px"></canvas><div class="kv">ย่อตัวจากจุดสูงสุด (%)</div><canvas id="ddc" class="chart" style="height:90px"></canvas></div>
+<h2>ไม้ที่เปิดอยู่ (ณ เวลาที่ดึงข้อมูล)</h2><div class="opens" id="opens"></div>
+</div>
 
-<h2 id="port">พอร์ต</h2>
-<div class="stats" id="tiles"></div>
-<div class="card" style="padding:14px;margin-top:10px"><div>ยอดเงินในพอร์ต (Balance)</div><canvas id="eqc" style="width:100%;height:220px;display:block"></canvas></div>
-
-<h2 id="charts">กราฟสัญญาณ 9K Pro Max MTF</h2>
+<div class="view" id="v-charts">
+<h2>กราฟสัญญาณ 9K Pro Max MTF</h2>
 <p style="margin:0 0 10px;font-size:14px">กราฟละ 1 ระบบ แสดงกรอบเฉพาะระบบที่<b>มีออเดอร์ค้างอยู่</b> ระบบที่ไม่มีจะขึ้นว่า (รอสัญญาณ) · <span style="color:#f7a600">● เส้นส้ม = จุดเข้า</span> · <span style="color:#ef5350">เส้นแดง = จุดคัด (SL)</span> · <span style="color:#26a69a">เส้นเขียว = จุดเก็บ (TP1–TP3)</span></p>
+<div class="seg" id="flt" style="margin-bottom:10px"><button data-f="all" class="on">ทั้งหมด</button><button data-f="open">มีออเดอร์</button><button data-f="wait">รอสัญญาณ</button></div>
 <div id="chgrid"></div>
+</div>
 
-<h2 id="positions">ไม้ที่เปิดอยู่ (ณ เวลาที่ดึงข้อมูล)</h2>
-<div class="card scroll"><table><thead><tr><th>ระบบ</th><th>ทาง</th><th>เวลาเข้า</th><th>จุดเข้า</th><th>SL ตอนนี้</th><th>TP1</th><th>TP2</th><th>TP3</th><th>สถานะ</th></tr></thead><tbody id="pos"></tbody></table></div>
-
-<h2 id="monthly">ผลรายเดือน</h2>
+<div class="view" id="v-cal">
+<h2>ปฏิทินกำไรรายวัน</h2>
+<div class="card pad"><div class="row" style="margin-bottom:10px"><div class="seg"><button id="mprev">‹ ก่อนหน้า</button><button id="mnext">ถัดไป ›</button></div><b id="mtitle"></b><span id="msum"></span></div><div class="cal" id="cal"></div><div id="dayinfo" class="kv" style="margin-top:10px">แตะวันที่เพื่อดูรายการไม้ (นับตามวันที่ปิดไม้ เวลาไทย)</div></div>
+<h2>ผลรายเดือน</h2>
 <div class="card scroll"><table><thead><tr><th>เดือน</th><th>ไม้</th><th>ชนะ</th><th>แพ้</th><th>เสมอทุน</th><th>กำไรเดือน</th><th>กำไรสะสม</th><th>ย่อลึกสุดในเดือน</th></tr></thead><tbody id="mon"></tbody></table></div>
-<h2>ผลแยกตามระบบ</h2>
-<div class="card scroll"><table><thead><tr><th>ระบบ</th><th>ไม้</th><th>ชนะ</th><th>แพ้</th><th>เสมอทุน</th><th>สุทธิ</th></tr></thead><tbody id="bysys"></tbody></table></div>
+</div>
 
-<h2 id="hist">ประวัติการเทรด <span class="kv" id="hcount"></span></h2>
-<p><select id="fsys" style="background:#121a26;color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit"></select></p>
+<div class="view" id="v-ana">
+<h2>ระบบไหนทำเงิน</h2>
+<div class="card pad"><div class="row" style="margin-bottom:8px"><span class="kv">“เท่าของความเสี่ยง” ไม่ขึ้นกับขนาดไม้ จึงเทียบระบบกันได้ตรงกว่าเงิน</span><div class="seg" id="unit"><button data-u="r" class="on">เท่าของความเสี่ยง</button><button data-u="net">เป็นเงิน</button></div></div><div id="bars"></div></div>
+<div class="card scroll" style="margin-top:12px"><table><thead><tr><th>ระบบ</th><th>ไม้</th><th>ชนะ</th><th>แพ้</th><th>เสมอทุน</th><th>อัตราชนะ</th><th>เท่าของความเสี่ยง</th><th>สุทธิ</th></tr></thead><tbody id="bysys"></tbody></table></div>
+<div class="two"><div><h2>BUY เทียบ SELL</h2><div class="card pad" id="bside"></div></div><div><h2>ตามวันที่เข้าไม้</h2><div class="card pad" id="bdow"></div></div></div>
+<h2>ตามช่วงเวลาที่เข้าไม้ (เวลาไทย)</h2><div class="card pad" id="bhour"></div>
+<p class="kv">เป็นสถิติของอดีต ยังไม่ควรเอาไปตัดวันหรือเวลาทิ้งโดยไม่ได้ทดสอบก่อน</p>
+</div>
+
+<div class="view" id="v-log">
+<h2>ประวัติการเทรด <span class="kv" id="hcount"></span></h2>
+<div class="row" style="justify-content:flex-start;margin-bottom:10px"><select id="fsys"></select><select id="fres"><option value="">ทุกผล</option><option value="w">ชนะ</option><option value="l">แพ้</option><option value="b">เสมอทุน</option></select><select id="fside"><option value="0">BUY และ SELL</option><option value="1">BUY</option><option value="-1">SELL</option></select><button class="ghost" id="csv">ดาวน์โหลด CSV</button></div>
 <div class="card scroll"><table><thead><tr><th>เวลาเข้า</th><th>ระบบ</th><th>ทาง</th><th>จุดเข้า</th><th>SL</th><th>ออกที่</th><th>เวลาออก</th><th>กำไร/ขาดทุน</th><th>ยอดเงินหลังจบ</th></tr></thead><tbody id="htb"></tbody></table></div>
 <p><button id="more">ดูเพิ่ม</button></p>
+</div>
+<div id="tip"></div>
 
 <footer>ข้อมูลพอร์ต ประวัติเทรด กราฟ และราคา มาจาก TradingView ทั้งหมด · คิดสเปรดแล้ว แต่ไม่คิดราคาคลาดตอนส่งคำสั่ง · กติกาถูกเลือกจากข้อมูลช่วงใกล้เคียงกัน ผลจริงมักแย่กว่านี้ · ไม่ใช่คำแนะนำการลงทุน</footer>
 </main>
@@ -125,13 +189,13 @@ const MN=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.�
 const mname=k=>MN[+k.slice(5)-1]+" "+(+k.slice(0,4));
 const cls=r=>r>0.05?"w":r>=-0.3?"b":"l";
 const side=d=>`<span class="pill ${d>0?"b":"s"}">${d>0?"BUY":"SELL"}</span>`;
-let data=null,hist=[],shown=30,curve=[];
-$("chgrid").innerHTML=SYS.map((n,i)=>`<div class="card"><div class="ch-h"><b>${i+1}. ${n} · ${TFN[i]}</b><span class="pill n" id="st${i}">รอข้อมูล</span></div><canvas id="cv${i}"></canvas><div class="lv" id="lv${i}"></div></div>`).join("");
+let data=null,hist=[],shown=30,curve=[],times=[],range=0,unit="r",month="",daysel="",filt="all",S={};
+$("chgrid").innerHTML=SYS.map((n,i)=>`<div class="card" id="cc${i}"><div class="ch-h"><b>${i+1}. ${n} · ${TFN[i]}</b><span class="pill n" id="st${i}">รอข้อมูล</span></div><canvas id="cv${i}"></canvas><div class="lv" id="lv${i}"></div></div>`).join("");
 $("fsys").innerHTML=`<option value="0">ทุกระบบ</option>`+SYS.map((n,i)=>`<option value="${i+1}">${n}</option>`).join("");
 
 function render(){
  let bal=START,peak=START,low=START,dd=0,ddp=0,up=0,streak=0,mstreak=0,w=0,l=0,b=0;
- const M={},S={},done=[];curve=[START];hist=[];
+ const M={},done=[];S={};curve=[START];times=[data.trades[0][0]*60];hist=[];let gp=0,gl=0,sumR=0;
  // trades: [t0,t1,ระบบ,ทาง,ขั้น TP,เข้า,SL,ออก,R] เวลาเป็นนาที (เวลาเปิดแท่ง) เรียงตามเวลาจบ
  for(const t of data.trades){
   const [t0,t1,e,d,,en,sl,ex,r]=t,c=cls(r),end=t1*60+900,k=ym(end);
@@ -139,43 +203,110 @@ function render(){
   let base=START;for(let i=done.length-1;i>=0;i--)if(done[i][0]<=t0){base=done[i][1];break}
   const v=r*base*RISK;
   const m=M[k]||(M[k]={n:0,w:0,l:0,b:0,net:0,pk:bal,dd:0,ddp:0});
-  bal+=v;curve.push(bal);done.push([t1,bal]);m.n++;m[c]++;m.net+=v;m.pk=Math.max(m.pk,bal);m.dd=Math.max(m.dd,m.pk-bal);m.ddp=Math.max(m.ddp,(m.pk-bal)/m.pk*100);m.end=bal;
+  bal+=v;curve.push(bal);times.push(end);if(v>0)gp+=v;else gl-=v;sumR+=r;done.push([t1,bal]);m.n++;m[c]++;m.net+=v;m.pk=Math.max(m.pk,bal);m.dd=Math.max(m.dd,m.pk-bal);m.ddp=Math.max(m.ddp,(m.pk-bal)/m.pk*100);m.end=bal;
   peak=Math.max(peak,bal);dd=Math.max(dd,peak-bal);ddp=Math.max(ddp,(peak-bal)/peak*100);low=Math.min(low,bal);up=Math.max(up,bal-low);
   if(c=="w")w++;else if(c=="l")l++;else b++;streak=c=="l"?streak+1:0;mstreak=Math.max(mstreak,streak);
-  const x=S[e]||(S[e]={n:0,w:0,l:0,b:0,net:0});x.n++;x[c]++;x.net+=v;
-  hist.push({e,d,en,sl,ex,v,bal,in:t0*60+900,out:end});
+  const x=S[e]||(S[e]={n:0,w:0,l:0,b:0,net:0,r:0});x.n++;x[c]++;x.net+=v;x.r+=r;
+  hist.push({e,d,en,sl,ex,v,r,c,bal,in:t0*60+900,out:end});
  }
  hist.reverse();
  const n=data.trades.length,net=bal-START,first=data.trades[0][0]*60,days=Math.round((data.asof-first)/86400);
  $("bal").textContent=f(bal)+" USD";$("net").innerHTML=sg(net);$("npos").textContent=data.open.length;
  $("asof").textContent="TradingView · ดึงเมื่อ "+when(data.asof);
  $("period").innerHTML=`${when(first).split(" ").slice(0,2).join(" ")} – ${when(data.asof).split(" ").slice(0,2).join(" ")} = <b>${days} วัน</b>`;
- $("tiles").innerHTML=[["ทุนเริ่มต้น","10,000","USD"],["ยอดเงินตอนนี้",f(bal),"ไม้ที่ปิดแล้ว"],["กำไรสุทธิ",sg(net),(net>=0?"+":"")+f(net/START*100,1)+"%"],["จำนวนไม้",f(n),`ชนะ ${w} · แพ้ ${l} · เสมอ ${b}`],["อัตราชนะ",f(w/n*100)+"%",`แพ้ติดกันมากสุด ${mstreak} ไม้`],["ย่อลึกสุด (Balance)",f(ddp,1)+"%",`ลึกสุดเป็นเงิน ${f(dd)} USD`],["วิ่งกำไรต่อเนื่องสูงสุด",sg(up),"จากจุดต่ำไปจุดสูง"]]
-  .map(x=>`<div class="card stat"><span>${x[0]}</span><b>${x[1]}</b><span>${x[2]}</span></div>`).join("");
+ const pct=net/START*100,aw=gp/hist.filter(h=>h.v>0).length,al=gl/hist.filter(h=>h.v<=0).length,pf=gl?gp/gl:0;
+ $("hero").innerHTML=`<div class="kv">ยอดเงินตอนนี้ (พอร์ตทดสอบ ไม่ใช่เงินจริง)</div><div class="big">${f(bal)} <span class="kv">USD</span></div><span class="tag ${net>=0?"g":"r"}">${net>=0?"▲ +":"▼ "}${f(net)} USD</span><span class="tag ${net>=0?"g":"r"}">${net>=0?"+":""}${f(pct,1)}%</span><div class="kv" style="margin-top:10px">เริ่ม 10,000 · เสี่ยง 3% ต่อไม้ ทบต้น · ${days} วัน · ย่อลึกสุด <b class="neg">${f(ddp,1)}%</b></div>`;
+ const A=w/n*360,B=A+b/n*360;
+ $("donut").innerHTML=`<div class="ring" style="background:conic-gradient(var(--buy) 0 ${A}deg,var(--gold) ${A}deg ${B}deg,var(--sell) ${B}deg)"><div><span><b>${f(w/n*100)}%</b><span class="kv">อัตราชนะ</span></span></div></div><div class="leg"><div><i style="background:var(--buy)"></i>ชนะ <b>${w}</b></div><div><i style="background:var(--sell)"></i>แพ้ <b>${l}</b></div><div><i style="background:var(--gold)"></i>เสมอทุน <b>${b}</b></div><div class="kv">ทั้งหมด ${n} ไม้</div></div>`;
+ $("tiles").innerHTML=[["g","กำไรสุทธิ",sg(net),`จาก ${n} ไม้ที่ปิดแล้ว`],["y","ตัวคูณกำไร",f(pf,2),"เงินที่ได้ ÷ เงินที่เสีย (เกิน 1 = กำไร)"],["y","คาดหวังต่อไม้",(sumR>0?"+":"")+f(sumR/n,2)+" เท่า","ของความเสี่ยง เฉลี่ยทุกไม้"],["g","กำไรเฉลี่ยไม้ที่ได้",f(aw),"USD"],["r","ขาดทุนเฉลี่ยไม้ที่ไม่ได้",f(al),"USD (รวมเสมอทุน)"],["r","ย่อลึกสุด (Balance)",f(ddp,1)+"%",`ลึกสุดเป็นเงิน ${f(dd)} USD`],["g","วิ่งกำไรต่อเนื่องสูงสุด",sg(up),"จากจุดต่ำไปจุดสูง"],["r","แพ้ติดกันมากสุด",mstreak+" ไม้","ต้องทนได้ถ้าจะใช้ระบบ"]]
+  .map(x=>`<div class="card stat ${x[0]}"><span>${x[1]}</span><b>${x[2]}</b><span>${x[3]}</span></div>`).join("");
  $("mon").innerHTML=Object.entries(M).map(([k,m])=>`<tr><td>${mname(k)}</td><td>${m.n}</td><td>${m.w}</td><td>${m.l}</td><td>${m.b}</td><td>${sg(m.net)}</td><td>${sg(m.end-START)}</td><td>${f(m.dd)} (${f(m.ddp,1)}%)</td></tr>`).join("");
- $("bysys").innerHTML=SYS.map((name,i)=>{const x=S[i+1]||{n:0,w:0,l:0,b:0,net:0};return `<tr><td>${name}</td><td>${x.n}</td><td>${x.w}</td><td>${x.l}</td><td>${x.b}</td><td>${sg(x.net)}</td></tr>`}).join("");
+ $("bysys").innerHTML=SYS.map((name,i)=>{const x=S[i+1]||{n:0,w:0,l:0,b:0,net:0,r:0};return `<tr><td>${name}</td><td>${x.n}</td><td>${x.w}</td><td>${x.l}</td><td>${x.b}</td><td>${x.n?f(x.w/x.n*100):0}%</td><td>${x.r>0?"+":""}${f(x.r,1)}</td><td>${sg(x.net)}</td></tr>`}).join("");
  // เปิดอยู่: [t0,ระบบ,ทาง,ขั้น,เข้า,SL แรก,SL ตอนนี้,TP1,TP2,TP3]
- const tp=(v,en)=>Math.abs(v-en)<0.005?"-":v.toFixed(2);
- $("pos").innerHTML=data.open.map(([t0,e,d,st,en,,now,a,c,g])=>`<tr><td>${SYS[e-1]}</td><td>${side(d)}</td><td>${when(t0*60+900)}</td><td>${en.toFixed(2)}</td><td>${now.toFixed(2)}</td><td>${tp(a,en)}</td><td>${tp(c,en)}</td><td>${tp(g,en)}</td><td>${st?"ถึง TP"+st+" แล้ว":"ถืออยู่"}</td></tr>`).join("")||`<tr><td colspan="9" class="kv">ไม่มีไม้เปิด</td></tr>`;
- history_();draw();equity();
+ $("opens").innerHTML=data.open.map(([t0,e,d,st,en,,now,a,c,g])=>`<div class="card op"><div class="row"><b>${SYS[e-1]}</b>${side(d)}</div><span class="kv">เข้า ${when(t0*60+900)}</span><div>จุดเข้า <b style="color:var(--gold)">${en.toFixed(2)}</b></div><div>จุดคัดตอนนี้ <b class="neg">${now.toFixed(2)}</b></div><div class="steps">${[1,2,3].map(k=>`<i class="${st>=k?"on":""}"></i>`).join("")}</div><span class="kv">${st?"ถึง TP"+st+" แล้ว":"ยังไม่ถึง TP1"}</span></div>`).join("")||`<div class="kv">ไม่มีไม้เปิด</div>`;
+ if(!month||!M[month])month=Object.keys(M).sort().pop();
+ history_();draw();equity();calendar();analysis();
 }
+function filtered(){const s=+$("fsys").value,r=$("fres").value,d=+$("fside").value;return hist.filter(h=>(!s||h.e==s)&&(!r||h.c==r)&&(!d||h.d==d))}
 function history_(){
- const sel=+$("fsys").value,list=sel?hist.filter(h=>h.e==sel):hist;
- $("hcount").textContent=`ทั้งหมด ${list.length} ไม้ · ใหม่สุดอยู่บน`;
+ const list=filtered(),w=list.filter(h=>h.c=="w").length,l=list.filter(h=>h.c=="l").length;
+ $("hcount").textContent=`${list.length} ไม้ · ชนะ ${w} · แพ้ ${l} · เสมอ ${list.length-w-l} · ใหม่สุดอยู่บน`;
  $("htb").innerHTML=list.slice(0,shown).map(h=>`<tr><td>${when(h.in)}</td><td>${SYS[h.e-1]}</td><td>${side(h.d)}</td><td>${h.en.toFixed(2)}</td><td>${h.sl.toFixed(2)}</td><td>${h.ex.toFixed(2)}</td><td>${when(h.out)}</td><td>${sg(h.v)}</td><td>${f(h.bal)}</td></tr>`).join("");
  $("more").style.display=shown<list.length?"":"none";
 }
-$("fsys").onchange=()=>{shown=30;history_()};
+["fsys","fres","fside"].forEach(k=>$(k).onchange=()=>{shown=30;history_()});
 $("more").onclick=()=>{shown+=100;history_()};
+$("csv").onclick=()=>{const t=s=>new Date((s+25200)*1000).toISOString().slice(0,16).replace("T"," ");
+ const rows=[["เวลาเข้า","ระบบ","ทาง","จุดเข้า","SL","ออกที่","เวลาออก","กำไรขาดทุน","ยอดเงินหลังจบ"],...filtered().map(h=>[t(h.in),SYS[h.e-1],h.d>0?"BUY":"SELL",h.en,h.sl,h.ex,t(h.out),h.v.toFixed(2),h.bal.toFixed(2)])];
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.join(",")).join("\n")],{type:"text/csv"}));a.download="9k-trades.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 
+const dkey=s=>new Date((s+25200)*1000).toISOString().slice(0,10);
+function calendar(){
+ if(!hist.length)return;
+ const D={};for(const h of hist){const k=dkey(h.out),x=D[k]||(D[k]={v:0,n:0,w:0,l:0,list:[]});x.v+=h.v;x.n++;if(h.c=="w")x.w++;if(h.c=="l")x.l++;x.list.push(h)}
+ const [Y,Mo]=month.split("-").map(Number),first=new Date(Date.UTC(Y,Mo-1,1)).getUTCDay(),len=new Date(Date.UTC(Y,Mo,0)).getUTCDate();
+ const keys=Object.keys(D).filter(k=>k.startsWith(month)),mx=Math.max(1,...keys.map(k=>Math.abs(D[k].v)));
+ let h=["อา","จ","อ","พ","พฤ","ศ","ส"].map(x=>`<div class="h">${x}</div>`).join("")+"<div></div>".repeat(first);
+ const short=v=>(v>0?"+":"")+(Math.abs(v)>=1e6?(v/1e6).toFixed(1)+"M":Math.abs(v)>=10000?Math.round(v/1000)+"k":Math.abs(v)>=1000?(v/1000).toFixed(1)+"k":Math.round(v));
+ for(let d=1;d<=len;d++){const k=month+"-"+String(d).padStart(2,"0"),x=D[k];
+  const bg=x?`background:rgba(${x.v>=0?"31,209,165":"255,100,115"},${(.14+.5*Math.abs(x.v)/mx).toFixed(2)})`:"";
+  h+=`<div class="day ${x?"t":""} ${daysel==k?"sel":""}" data-k="${k}" style="${bg}"><span>${d}</span>${x?`<b>${short(x.v)}</b><small>${x.n} ไม้</small>`:"<b></b><small></small>"}</div>`}
+ $("cal").innerHTML=h;
+ $("mtitle").textContent=mname(month);
+ const sum=keys.reduce((a,k)=>a+D[k].v,0),gd=keys.filter(k=>D[k].v>0).length;
+ $("msum").innerHTML=`สุทธิ ${sg(sum)} · วันบวก ${gd} · วันลบ ${keys.length-gd}`;
+ const x=D[daysel];
+ $("dayinfo").innerHTML=x&&daysel.startsWith(month)?`<b>${+daysel.slice(8)} ${mname(month)}</b> — ${x.n} ไม้ · ชนะ ${x.w} · แพ้ ${x.l} · สุทธิ ${sg(x.v)}<br>`+x.list.map(t=>`${SYS[t.e-1]} ${t.d>0?"BUY":"SELL"} ${sg(t.v)}`).join(" · "):"แตะวันที่เพื่อดูรายการไม้ (นับตามวันที่ปิดไม้ เวลาไทย)";
+}
+$("cal").onclick=e=>{const c=e.target.closest(".day.t");if(c){daysel=c.dataset.k;calendar()}};
+const step=k=>{const m=[...new Set(hist.map(h=>dkey(h.out).slice(0,7)))].sort(),i=m.indexOf(month)+k;if(m[i]){month=m[i];calendar()}};
+$("mprev").onclick=()=>step(-1);$("mnext").onclick=()=>step(1);
+
+function hbars(el,rows,fmt){
+ const mx=Math.max(1e-9,...rows.map(r=>Math.abs(r[1])));
+ $(el).innerHTML=rows.map(([name,v,note])=>`<div class="hb"><span>${name}</span><div class="t" title="${note||""}"><i style="width:${Math.abs(v)/mx*100}%;background:var(--${v>=0?"buy":"sell"})"></i></div><span class="${v>=0?"pos":"neg"}">${fmt(v)}</span></div>`).join("");
+}
+const rf=v=>(v>0?"+":"")+f(v,1)+" เท่า",mf=v=>(v>0?"+":"")+f(v);
+function analysis(){
+ if(!hist.length)return;
+ hbars("bars",SYS.map((n,i)=>[n,(S[i+1]||{})[unit]||0]).sort((a,b)=>b[1]-a[1]),unit=="r"?rf:mf);
+ const group=(el,names,key)=>{const G=names.map(()=>({n:0,w:0,r:0}));for(const h of hist){const i=key(h);if(i<0)continue;G[i].n++;G[i].r+=h.r;if(h.c=="w")G[i].w++}
+  hbars(el,names.map((n,i)=>[n,G[i].r,`${G[i].n} ไม้ ชนะ ${G[i].w}`]).filter((_,i)=>G[i].n),rf);
+  $(el).innerHTML+=`<div class="kv">${names.map((n,i)=>G[i].n?`${n}: ${G[i].n} ไม้ ชนะ ${f(G[i].w/G[i].n*100)}%`:"").filter(x=>x).join(" · ")}</div>`};
+ const th=h=>new Date((h.in+25200)*1000);
+ group("bside",["BUY","SELL"],h=>h.d>0?0:1);
+ group("bdow",["อาทิตย์","จันทร์","อังคาร","พุธ","พฤหัส","ศุกร์","เสาร์"],h=>th(h).getUTCDay());
+ group("bhour",["00–04 น.","04–08 น.","08–12 น.","12–16 น.","16–20 น.","20–24 น."],h=>Math.floor(th(h).getUTCHours()/4));
+}
+$("unit").onclick=e=>{const b=e.target.closest("button");if(!b)return;unit=b.dataset.u;on("unit",b);analysis()};
+function on(id,b){[...$(id).children].forEach(x=>x.classList.toggle("on",x==b))}
+
+function prep(id){const c=$(id),w=c.clientWidth,h=c.clientHeight,r=devicePixelRatio||1;if(!w)return;c.width=w*r;c.height=h*r;const g=c.getContext("2d");g.scale(r,r);g.font="11px sans-serif";return{c,g,w,h}}
+let view=null;
 function equity(){
  if(curve.length<2)return;
- const c=$("eqc"),w=c.clientWidth,h=c.clientHeight,r=devicePixelRatio||1;c.width=w*r;c.height=h*r;const g=c.getContext("2d");g.scale(r,r);
- const mn=Math.min(...curve),mx=Math.max(...curve),gs=(u=>[1,2,5,10].map(k=>k*u).find(v=>v>=(mx-mn)/5))(10**Math.floor(Math.log10((mx-mn)/5||1))),lo=Math.floor(mn/gs)*gs,hi=Math.ceil(mx/gs)*gs,X0=70,X=i=>X0+i*(w-X0-6)/(curve.length-1),Y=v=>10+(hi-v)*(h-20)/(hi-lo||1);
- g.font="11px sans-serif";g.strokeStyle="#223047";g.fillStyle="#8ea0b8";
- for(let v=lo;v<=hi;v+=gs){g.beginPath();g.moveTo(X0,Y(v));g.lineTo(w,Y(v));g.stroke();g.fillText(f(v),2,Y(v)+4)}
- g.strokeStyle="#19c39c";g.lineWidth=2;g.beginPath();curve.forEach((v,i)=>i?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v)));g.stroke();
+ const a=prep("eqc"),d=prep("ddc");if(!a||!d)return;
+ let i0=0;if(range){const cut=data.asof-range*86400;i0=Math.max(0,times.findIndex(t=>t>=cut)-1)}
+ let pk=START;const dds=curve.map(v=>{pk=Math.max(pk,v);return(pk-v)/pk*100});
+ const val=curve.slice(i0),dv=dds.slice(i0),n=val.length,X0=62,X=i=>X0+i*(a.w-X0-6)/Math.max(1,n-1);
+ const mn=Math.min(...val),mx=Math.max(...val),gs=(u=>[1,2,5,10].map(k=>k*u).find(v=>v>=(mx-mn)/4))(10**Math.floor(Math.log10((mx-mn)/4||1))),lo=Math.floor(mn/gs)*gs,hi=Math.ceil(mx/gs)*gs,Y=v=>10+(hi-v)*(a.h-20)/(hi-lo||1);
+ const g=a.g;g.strokeStyle="#1f2b41";g.fillStyle="#8ea0b8";g.lineWidth=1;
+ for(let v=lo;v<=hi;v+=gs){g.beginPath();g.moveTo(X0,Y(v));g.lineTo(a.w,Y(v));g.stroke();g.fillText(f(v),2,Y(v)+4)}
+ const path=()=>{g.beginPath();val.forEach((v,i)=>i?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v)))};
+ const gr=g.createLinearGradient(0,0,0,a.h);gr.addColorStop(0,"rgba(31,209,165,.35)");gr.addColorStop(1,"rgba(31,209,165,0)");
+ path();g.lineTo(X(n-1),a.h-10);g.lineTo(X(0),a.h-10);g.closePath();g.fillStyle=gr;g.fill();
+ path();g.strokeStyle="#1fd1a5";g.lineWidth=2;g.stroke();
+ const q=d.g,m=Math.max(5,Math.ceil(Math.max(...dv)/10)*10),Z=v=>4+v*(d.h-10)/m;
+ q.fillStyle="#8ea0b8";q.fillText("0",2,Z(0)+8);q.fillText("-"+m+"%",2,Z(m));
+ q.beginPath();q.moveTo(X(0),Z(0));dv.forEach((v,i)=>q.lineTo(X(i),Z(v)));q.lineTo(X(n-1),Z(0));q.closePath();q.fillStyle="rgba(255,100,115,.35)";q.fill();
+ view={val,dv,i0,n,X0};
 }
+["eqc","ddc"].forEach(id=>{const c=$(id),out=()=>$("tip").style.display="none";
+ c.onpointermove=c.onpointerdown=e=>{if(!view)return;const r=c.getBoundingClientRect(),i=Math.max(0,Math.min(view.n-1,Math.round((e.clientX-r.left-view.X0)/(r.width-view.X0-6)*(view.n-1)))),t=$("tip");
+  t.innerHTML=`${when(times[view.i0+i])}<br>ยอดเงิน <b>${f(view.val[i])}</b><br>ย่อจากจุดสูงสุด <b class="neg">${f(view.dv[i],1)}%</b>`;
+  t.style.display="block";t.style.left=Math.min(e.clientX+12,innerWidth-t.offsetWidth-6)+"px";t.style.top=Math.max(6,e.clientY-t.offsetHeight-12)+"px"};
+ c.onpointerleave=out;addEventListener("scroll",out)});
+$("rng").onclick=e=>{const b=e.target.closest("button");if(!b)return;range=+b.dataset.d;on("rng",b);equity()};
 
 function draw(){
  if(!data)return;
@@ -183,7 +314,8 @@ function draw(){
   const g=data.latest.find(x=>x.n==name);if(!g)return;
   const bars=g.w||[];if(!bars.length)return;
   const open=g.st==1;
-  const cv=$("cv"+i),W=cv.clientWidth,H=cv.clientHeight,r=devicePixelRatio||1;
+  $("cc"+i).style.display=filt=="all"||(filt=="open")==open?"":"none";
+  const cv=$("cv"+i),W=cv.clientWidth,H=cv.clientHeight,r=devicePixelRatio||1;if(!W)return;
   cv.width=W*r;cv.height=H*r;const c=cv.getContext("2d");c.scale(r,r);
   const n=bars.length,slots=Math.max(n+8,36),step=W/slots,x=k=>(k+2)*step;
   const candles=(x,y,step)=>bars.forEach((b,k)=>{const col=b[4]>=b[1]?"#26a69a":"#ef5350",bw=Math.max(1,step*.65);c.fillStyle=col;c.fillRect(x(k)-.5,y(b[2]),1,y(b[3])-y(b[2]));c.fillRect(x(k)-bw/2,y(Math.max(b[1],b[4])),bw,Math.max(1,Math.abs(y(b[1])-y(b[4]))))});
@@ -217,7 +349,9 @@ function draw(){
 }
 
 function showSetup(v){$("setup").style.display=v?"block":"none";$("iurl").value=cfg.url||"";$("ikey").value=cfg.key||""}
-$("cfg").onclick=e=>{e.preventDefault();showSetup(true)};
+$("flt").onclick=e=>{const b=e.target.closest("button");if(!b)return;filt=b.dataset.f;on("flt",b);draw()};
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.v=="cfg"){showSetup(true);scrollTo(0,0);return}
+ on("tabs",b);document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id=="v-"+b.dataset.v));$("tip").style.display="none";scrollTo(0,0);draw();equity()};
 $("cancel").onclick=()=>showSetup(false);
 $("save").onclick=()=>{cfg={url:$("iurl").value.trim().replace(/\/+$/,""),key:$("ikey").value.trim()};try{localStorage.setItem("9kcfg",JSON.stringify(cfg))}catch(e){}showSetup(false);load()};
 async function load(){
