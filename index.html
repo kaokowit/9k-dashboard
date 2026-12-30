@@ -90,7 +90,7 @@ footer{color:var(--mut);font-size:12px;padding:30px 0}
 <div class="card" style="padding:14px;margin-top:10px"><div>ยอดเงินในพอร์ต (Balance)</div><canvas id="eqc" style="width:100%;height:220px;display:block"></canvas></div>
 
 <h2 id="charts">กราฟสัญญาณ 9K Pro Max MTF</h2>
-<p style="margin:0 0 10px;font-size:14px">กราฟละ 1 ระบบ แสดง<b>ไม้ล่าสุด</b>ของระบบนั้น · <span style="color:#f7a600">● เส้นส้ม = จุดเข้า</span> · <span style="color:#ef5350">เส้นแดง = จุดคัด (SL)</span> · <span style="color:#26a69a">เส้นเขียว = จุดเก็บ (TP1–TP3)</span> · ● ปลายกรอบ = จุดที่ไม้จบ</p>
+<p style="margin:0 0 10px;font-size:14px">กราฟละ 1 ระบบ แสดงกรอบเฉพาะระบบที่<b>มีออเดอร์ค้างอยู่</b> ระบบที่ไม่มีจะขึ้นว่า (รอสัญญาณ) · <span style="color:#f7a600">● เส้นส้ม = จุดเข้า</span> · <span style="color:#ef5350">เส้นแดง = จุดคัด (SL)</span> · <span style="color:#26a69a">เส้นเขียว = จุดเก็บ (TP1–TP3)</span></p>
 <div id="chgrid"></div>
 
 <h2 id="positions">ไม้ที่เปิดอยู่ (ณ เวลาที่ดึงข้อมูล)</h2>
@@ -183,27 +183,32 @@ function draw(){
   const cv=$("cv"+i),W=cv.clientWidth,H=cv.clientHeight,r=devicePixelRatio||1;
   cv.width=W*r;cv.height=H*r;const c=cv.getContext("2d");c.scale(r,r);
   const n=bars.length,slots=Math.max(n+8,36),step=W/slots,x=k=>(k+2)*step;
+  const candles=(x,y,step)=>bars.forEach((b,k)=>{const col=b[4]>=b[1]?"#26a69a":"#ef5350",bw=Math.max(1,step*.65);c.fillStyle=col;c.fillRect(x(k)-.5,y(b[2]),1,y(b[3])-y(b[2]));c.fillRect(x(k)-bw/2,y(Math.max(b[1],b[4])),bw,Math.max(1,Math.abs(y(b[1])-y(b[4]))))});
+  const pill=$("st"+i);
+  if(!open){
+   const lo=Math.min(...bars.map(b=>b[3])),hi=Math.max(...bars.map(b=>b[2])),pad=(hi-lo)*.07,step=W/(bars.length+4);
+   candles(k=>(k+2)*step,p=>(hi+pad-p)/(hi-lo+2*pad)*H,step);
+   pill.className="pill n";pill.textContent="(รอสัญญาณ)";$("lv"+i).innerHTML="";return;
+  }
   const lv=[g.e,g.sl,g.now,g.t1,g.t2,g.t3].filter(v=>v);
   const lo=Math.min(...bars.map(b=>b[3]),...lv),hi=Math.max(...bars.map(b=>b[2]),...lv);
   const pad=(hi-lo)*.07,y=p=>(hi+pad-p)/(hi-lo+2*pad)*H;
-  let a=0,z=n-1;bars.forEach((b,k)=>{if(b[0]<g.t)a=k;if(!open&&b[0]<g.end)z=k});
-  const x0=x(a),x1=Math.max(open?W-4:x(z)+step/2,x0+step*8);
+  let a=0;bars.forEach((b,k)=>{if(b[0]<g.t)a=k});
+  const x0=x(a),x1=Math.max(W-4,x0+step*8);
   const fill=(p,q,col)=>{c.fillStyle=col;c.fillRect(x0,Math.min(y(p),y(q)),x1-x0,Math.abs(y(p)-y(q)))};
   const line=(p,col,dash)=>{c.strokeStyle=col;c.lineWidth=1.8;c.setLineDash(dash||[]);c.beginPath();c.moveTo(x0,y(p));c.lineTo(x1,y(p));c.stroke();c.setLineDash([])};
   fill(g.e,g.sl,"rgba(239,83,80,.20)");
   let prev=g.e;[g.t1,g.t2,g.t3].forEach((p,k)=>{if(p){fill(prev,p,g.hit>=k+1?"rgba(38,166,154,.32)":"rgba(38,166,154,.10)");prev=p}});
   line(g.e,"#f7a600");line(g.sl,"#ef5350");[g.t1,g.t2,g.t3].forEach(p=>{if(p)line(p,"#26a69a")});
   if(g.now!=g.sl)line(g.now,"#ef5350",[5,4]);
-  bars.forEach((b,k)=>{const col=b[4]>=b[1]?"#26a69a":"#ef5350",bw=Math.max(1,step*.65);c.fillStyle=col;c.fillRect(x(k)-.5,y(b[2]),1,y(b[3])-y(b[2]));c.fillRect(x(k)-bw/2,y(Math.max(b[1],b[4])),bw,Math.max(1,Math.abs(y(b[1])-y(b[4]))))});
+  candles(x,y,step);
   const dot=(px,py,col)=>{c.beginPath();c.arc(px,py,6,0,7);c.fillStyle=col;c.fill();c.lineWidth=2;c.strokeStyle="#fff";c.stroke()};
   dot(x0,y(g.e),"#f7a600");
-  const exit=g.hit==3?g.t3:(name=="Breakout"&&g.hit==2)?g.t2:g.now,won=(exit-g.e)*g.d>0;
-  if(!open)dot(x(z),y(exit),won?"#26a69a":"#ef5350");
   const u=g.d>0?1:-1,ay=Math.max(20,Math.min(H-20,y(g.e)+u*26));
   c.fillStyle=g.d>0?"#26a69a":"#ef5350";c.beginPath();c.moveTo(x0,ay-11*u);c.lineTo(x0-8,ay);c.lineTo(x0-3,ay);c.lineTo(x0-3,ay+9*u);c.lineTo(x0+3,ay+9*u);c.lineTo(x0+3,ay);c.lineTo(x0+8,ay);c.closePath();c.fill();
-  const s=g.d>0?"BUY":"SELL",pill=$("st"+i);
-  pill.className="pill "+(open?(g.d>0?"b":"s"):"n");
-  pill.textContent=open?s+" ถืออยู่"+(g.hit?" · ถึง TP"+g.hit:""):"ไม้ก่อน "+(g.hit==3?"ถึง TP สุดท้าย":g.hit?"ถึง TP"+g.hit+" แล้วออก":"โดน SL");
+  const s=g.d>0?"BUY":"SELL";
+  pill.className="pill "+(g.d>0?"b":"s");
+  pill.textContent=s+" ถืออยู่"+(g.hit?" · ถึง TP"+g.hit:"");
   $("lv"+i).innerHTML=`<span>${g.tf==60?"H1":"M"+g.tf} · ${s} ${when(g.t)}</span><span style="color:#f7a600">เข้า ${g.e.toFixed(2)}</span><span class="neg">SL ${g.sl.toFixed(2)}${g.now!=g.sl?" → "+g.now.toFixed(2):""}</span>`+[g.t1,g.t2,g.t3].map((v,k)=>v?`<span class="pos">TP${k+1} ${v.toFixed(2)}</span>`:"").join("");
  });
 }
