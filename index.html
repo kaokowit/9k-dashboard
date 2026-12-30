@@ -131,6 +131,7 @@ nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 
 <div class="view on" id="v-home">
 <div class="hero"><div class="card heroc" id="hero"></div><div class="card donut" id="donut"></div></div>
+<div class="card pad" id="livebox" style="margin-top:14px"></div>
 <div class="tradingview-widget-container" style="margin-top:14px"><div class="tradingview-widget-container__widget"></div>
 <script src="https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js" async>{"symbol":"OANDA:XAUUSD","width":"100%","colorTheme":"dark","isTransparent":true,"locale":"th_TH"}</script></div>
 
@@ -228,7 +229,36 @@ function render(){
  // เปิดอยู่: [t0,ระบบ,ทาง,ขั้น,เข้า,SL แรก,SL ตอนนี้,TP1,TP2,TP3]
  $("opens").innerHTML=data.open.map(([t0,e,d,st,en,,now,a,c,g])=>`<div class="card op"><div class="row"><b>${SYS[e-1]}</b>${side(d)}</div><span class="kv">เข้า ${when(t0*60+900)}</span><div>จุดเข้า <b style="color:var(--gold)">${en.toFixed(2)}</b></div><div>จุดคัดตอนนี้ <b class="neg">${now.toFixed(2)}</b></div><div class="steps">${[1,2,3].map(k=>`<i class="${st>=k?"on":""}"></i>`).join("")}</div><span class="kv">${st?"ถึง TP"+st+" แล้ว":"ยังไม่ถึง TP1"}</span></div>`).join("")||`<div class="kv">ไม่มีไม้เปิด</div>`;
  if(!month||!M[month])month=Object.keys(M).sort().pop();
- history_();draw();equity();calendar();analysis();
+ liveBox();history_();draw();equity();calendar();analysis();
+}
+// ผลจริง: เฉพาะไม้ที่เปิดหลังเชื่อมเว็บ (30 ธ.ค. 2026 แท่ง 18:00) นับพอร์ตแยกจาก START
+const LIVE=1798628400;
+function stats(list){
+ let bal=START,peak=START,low=START,dd=0,up=0,w=0,l=0,b=0,r=0,gp=0,gl=0,streak=0,ms=0;const done=[],D={},M={};
+ for(const [t0,t1,,,,,,,x] of list){
+  let base=START;for(let i=done.length-1;i>=0;i--)if(done[i][0]<=t0){base=done[i][1];break}
+  const v=x*base*RISK,c=cls(x),end=t1*60+900,k=new Date((end+25200)*1000).toISOString().slice(0,10),mk=k.slice(0,7);
+  const m=M[mk]||(M[mk]={pk:bal,ddp:0,net:0});
+  bal+=v;done.push([t1,bal]);r+=x;if(x>0)gp+=x;else gl-=x;if(c=="w")w++;else if(c=="l")l++;else b++;
+  streak=c=="l"?streak+1:0;ms=Math.max(ms,streak);
+  peak=Math.max(peak,bal);dd=Math.max(dd,(peak-bal)/peak*100);low=Math.min(low,bal);up=Math.max(up,bal-low);
+  m.pk=Math.max(m.pk,bal);m.ddp=Math.max(m.ddp,(m.pk-bal)/m.pk*100);m.net+=v;
+  const d=D[k]||(D[k]={n:0,w:0,l:0,b:0,v:0});d.n++;d[c]++;d.v+=v;d.cum=bal-START;
+ }
+ return {n:list.length,w,l,b,r,bal,dd,up,ms,pf:gl?gp/gl:null,D,M};
+}
+function liveBox(){
+ const L=stats(data.trades.filter(t=>t[0]*60>=LIVE)),H=stats(data.trades.filter(t=>t[0]*60<LIVE));
+ const open=data.open.filter(o=>o[0]*60>=LIVE).length,days=Math.max(0,(data.asof-LIVE)/86400),net=L.bal-START;
+ const cmp=(s)=>s.n?[f(s.n),f(s.w/s.n*100)+"%",(s.r>0?"+":"")+f(s.r/s.n,2)+" เท่า",s.pf==null?"—":f(s.pf,2),f(s.dd,1)+"%",s.ms+" ไม้"]:["0","—","—","—","—","—"];
+ const a=cmp(L),c=cmp(H),names=["จำนวนไม้ปิดแล้ว","อัตราชนะ","คาดหวังต่อไม้","ตัวคูณกำไร","ย่อลึกสุด (Balance)","แพ้ติดกันมากสุด"];
+ const day=k=>+k.slice(8)+" "+MN[+k.slice(5,7)-1];
+ $("livebox").innerHTML=`<b>ผลจริงตั้งแต่เชื่อมเว็บ</b> <span class="kv">30 ธ.ค. 18:00 – ${when(data.asof)} = ${f(days,1)} วัน</span>
+ <div class="kv" style="margin:4px 0 8px">นับเฉพาะไม้ที่เปิดหลังเชื่อม · พอร์ตแยกเริ่ม 10,000 เสี่ยง 3% ต่อไม้ · เป็นสัญญาณจริง แต่ยังไม่ใช่เงินจริง</div>
+ <div>สุทธิ <b>${sg(net)} USD</b> · ยอด ${f(L.bal)} · ชนะ ${L.w} · แพ้ ${L.l} · เสมอทุน ${L.b} · เปิดค้าง ${open} ไม้ · วิ่งกำไรต่อเนื่องสูงสุด ${f(L.up)}</div>
+ <div class="scroll" style="margin-top:8px"><table><thead><tr><th>เทียบกัน</th><th>ผลจริง</th><th>ย้อนหลัง (ก่อนเชื่อม)</th></tr></thead><tbody>${names.map((n,i)=>`<tr><td>${n}</td><td>${a[i]}</td><td>${c[i]}</td></tr>`).join("")}</tbody></table></div>
+ ${L.n?`<div class="scroll" style="margin-top:8px"><table><thead><tr><th>วัน (ปิดไม้)</th><th>ชนะ</th><th>แพ้</th><th>เสมอทุน</th><th>กำไรวันนั้น</th><th>กำไรสะสม</th></tr></thead><tbody>${Object.entries(L.D).map(([k,d])=>`<tr><td>${day(k)}</td><td>${d.w}</td><td>${d.l}</td><td>${d.b}</td><td>${sg(d.v)}</td><td>${sg(d.cum)}</td></tr>`).join("")}</tbody></table></div><div class="kv" style="margin-top:6px">ย่อลึกสุดรายเดือน: ${Object.entries(L.M).map(([k,m])=>`${mname(k)} ${f(m.ddp,1)}%`).join(" · ")}</div>`:`<div class="kv" style="margin-top:8px">ยังไม่มีไม้ใหม่ที่ปิด</div>`}
+ <div class="kv" style="margin-top:6px">ไม้ยังน้อย อย่าเพิ่งตัดสิน ควรเก็บอย่างน้อย 2–4 สัปดาห์</div>`;
 }
 function filtered(){const s=+$("fsys").value,r=$("fres").value,d=+$("fside").value;return hist.filter(h=>(!s||h.e==s)&&(!r||h.c==r)&&(!d||h.d==d))}
 function history_(){
