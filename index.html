@@ -247,7 +247,8 @@ async function poll(force){
  render();draw();status();
 }
 poll(true);
-setInterval(()=>poll(false),3000);
+let busy=false;
+setInterval(async()=>{if(busy||document.hidden)return;busy=true;try{await poll(false)}finally{busy=false}},1000);
 setInterval(status,1000);
 if(!cfg.url)showSetup(false);
 }
