@@ -120,7 +120,7 @@ let live=null,stat=null,cur="";
 
 // --- กราฟ: แท่งเทียนล้วน + กรอบ Entry/SL/TP · ช่องละ 1 ระบบ
 const SYS=["MapPro","Triangle","Pullback","Sweep","Trap","Universe","EW","Trend","PABO","Breakout"];
-let pick=["MapPro","Trap","Universe","Trend"],chart=null;
+let pick=["Trend","Breakout","Trap","Universe"],chart=null;
 try{const v=JSON.parse(localStorage.getItem("9kpick"));if(Array.isArray(v)&&v.length==4&&v.every(n=>SYS.includes(n)))pick=v}catch(e){}
 $("chgrid").innerHTML=pick.map((n,i)=>`<div class="card"><div class="ch-h"><select id="s${i}">${SYS.map(x=>`<option${x==n?" selected":""}>${x}</option>`).join("")}</select><span class="pill n" id="st${i}">รอข้อมูล</span></div><canvas id="cv${i}"></canvas><div class="lv" id="lv${i}"></div></div>`).join("");
 pick.forEach((n,i)=>$("s"+i).onchange=e=>{pick[i]=e.target.value;try{localStorage.setItem("9kpick",JSON.stringify(pick))}catch(x){}draw()});
