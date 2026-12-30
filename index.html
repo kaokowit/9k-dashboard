@@ -62,223 +62,169 @@ footer{color:var(--mut);font-size:12px;padding:30px 0}
 <header><div class="wrap">
  <div class="top">
   <span class="brand">9K Dashboard</span>
-  <span><span class="px" id="px">—</span> <span class="chg" id="chg"></span></span>
-  <span class="kv">ทุน <b id="bal">—</b></span>
-  <span class="kv">ทุนจริงตอนนี้ <b id="eq">—</b></span>
+  <span class="kv">พอร์ตทดสอบ <b id="bal">—</b></span>
+  <span class="kv">กำไรสุทธิ <b id="net">—</b></span>
   <span class="kv">ไม้เปิดอยู่ <b id="npos">—</b></span>
-  <span id="st" class="kv off"><span class="dot"></span><span id="stx">ยังไม่เชื่อมต่อ</span></span>
+  <span class="kv" id="asof">ข้อมูลจาก TradingView</span>
  </div>
- <nav><a href="#charts">กราฟสัญญาณ</a><a href="#room">ห้องประชุม</a><a href="#positions">ไม้ที่เปิด</a><a href="#monthly">ผลรายเดือน</a><a href="#" id="cfg">ตั้งค่า</a></nav>
+ <nav><a href="#port">พอร์ต</a><a href="#charts">กราฟ 10 ระบบ</a><a href="#positions">ไม้ที่เปิด</a><a href="#monthly">ผลรายเดือน</a><a href="#hist">ประวัติเทรด</a><a href="#" id="cfg">ตั้งค่า</a></nav>
 </div></header>
 
 <main class="wrap">
 <section id="setup" class="card">
- <b>เชื่อมกับ MT5</b>
- <p class="kv">ใส่ค่าเดียวกับที่ตั้งใน EA "9K Reporter" ค่าจะเก็บไว้ในเครื่องนี้เท่านั้น ไม่ขึ้นไปบนเว็บ</p>
+ <b>เชื่อมข้อมูล</b>
+ <p class="kv">ใส่ที่อยู่ฐานข้อมูลและรหัสห้อง ค่าจะเก็บไว้ในเครื่องนี้เท่านั้น</p>
  <label>URL ฐานข้อมูล Firebase<input id="iurl" placeholder="https://....firebasedatabase.app" autocomplete="off"></label>
  <label>รหัสห้อง<input id="ikey" autocomplete="off"></label>
  <button id="save">บันทึก</button> <button class="ghost" id="cancel">ปิด</button>
 </section>
 
-<h2>สรุปง่ายๆ ตอนนี้</h2>
-<div id="easy" style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:14px"><div class="card stat"><span>รอข้อมูลจาก MT5</span></div></div>
-<h2 id="bt">ข้อมูลตัวอย่าง: ทดสอบย้อนหลังจาก TradingView</h2>
-<div class="card" style="padding:14px;margin-bottom:12px"><b>ไม่ใช่เงินจริง</b> — ผลจากสคริปต์ 9K Pro Max MTF v2.0 บน TradingView (XAUUSD OANDA กราฟ 15 นาที) · 1 ก.ค. – 30 ธ.ค. 2026 = <b>183 วัน</b> · ทุนเริ่ม 10,000 USD · เสี่ยงไม้ละ 100 USD (1% ของทุนเริ่ม ไม่ทบต้น)</div>
-<div id="btTiles" style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:12px"></div>
-<div class="card" style="padding:14px;margin-bottom:12px"><div>เงินในพอร์ต (Balance) รายวัน</div><canvas id="btEq" style="width:100%;height:220px;display:block"></canvas></div>
-<div class="card" style="padding:4px;margin-bottom:12px;overflow-x:auto"><table><thead><tr><th>เดือน</th><th>ไม้</th><th>ชนะ</th><th>แพ้</th><th>เสมอทุน</th><th>กำไรเดือน</th><th>กำไรสะสม</th><th>ย่อลึกสุดในเดือน</th></tr></thead><tbody id="btM"></tbody></table></div>
-<div class="card" style="padding:4px;margin-bottom:12px;overflow-x:auto"><table><thead><tr><th>ระบบ</th><th>ไม้</th><th>ชนะ</th><th>แพ้</th><th>สุทธิ</th></tr></thead><tbody id="btS"></tbody></table></div>
-<div class="card" style="padding:14px;margin-bottom:18px">ข้อควรรู้: ตารางระบบ ไม้ที่ไม่นับเป็นชนะหรือแพ้คือเสมอทุน · TradingView แพ็กเกจปัจจุบันย้อนกราฟ 15 นาทีได้ประมาณ 6 เดือน ไม่ถึง 1 ปี · คิดสเปรดแล้ว (0.2 ดอลลาร์, Universe 0.3) แต่ไม่คิดราคาคลาดตอนส่งคำสั่ง · กติกาถูกเลือกจากข้อมูลช่วงใกล้เคียงกันนี้ ผลจริงจึงมักแย่กว่านี้</div>
-<h2 id="charts">กราฟสัญญาณ 9K Pro Max MTF <span class="demo" id="demo1"></span></h2>
+<div class="tradingview-widget-container" style="margin-top:14px"><div class="tradingview-widget-container__widget"></div>
+<script src="https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js" async>{"symbol":"OANDA:XAUUSD","width":"100%","colorTheme":"dark","isTransparent":true,"locale":"th_TH"}</script></div>
+
+<div class="card" style="padding:12px 14px;margin-top:10px"><b>ผลทดสอบย้อนหลัง ไม่ใช่เงินจริง</b> — สคริปต์ 9K Pro Max MTF v2.0 บน TradingView (XAUUSD OANDA กราฟ 15 นาที) · <span id="period">—</span> · ทุนเริ่ม 10,000 USD · เสี่ยงไม้ละ 100 USD (ไม่ทบต้น) · ข้อมูลเป็นภาพ ณ เวลาที่ดึง <b>ยังไม่อัปเดตเอง</b> (มีแค่ราคาด้านบนที่สด)</div>
+<p id="msg" class="kv">กำลังโหลดข้อมูล…</p>
+
+<h2 id="port">พอร์ต</h2>
+<div class="stats" id="tiles"></div>
+<div class="card" style="padding:14px;margin-top:10px"><div>ยอดเงินในพอร์ต (Balance)</div><canvas id="eqc" style="width:100%;height:220px;display:block"></canvas></div>
+
+<h2 id="charts">กราฟสัญญาณ 9K Pro Max MTF</h2>
 <p style="margin:0 0 10px;font-size:14px">กราฟละ 1 ระบบ แสดง<b>ไม้ล่าสุด</b>ของระบบนั้น · <span style="color:#f7a600">● เส้นส้ม = จุดเข้า</span> · <span style="color:#ef5350">เส้นแดง = จุดคัด (SL)</span> · <span style="color:#26a69a">เส้นเขียว = จุดเก็บ (TP1–TP3)</span> · ● ปลายกรอบ = จุดที่ไม้จบ</p>
 <div id="chgrid"></div>
 
-<h2 id="room">ห้องประชุม 9K</h2>
-<div class="card verdict" id="verdict"><big>—</big><span class="kv">รอข้อมูล</span></div>
-<div class="card scroll" style="margin-top:10px"><table>
- <thead><tr><th>ระบบ</th><th>สถานะ</th><th>วันนี้</th><th>เดือนนี้</th><th>ทั้งปี</th><th>ชนะ/แพ้</th></tr></thead>
- <tbody id="sys"></tbody></table></div>
+<h2 id="positions">ไม้ที่เปิดอยู่ (ณ เวลาที่ดึงข้อมูล)</h2>
+<div class="card scroll"><table><thead><tr><th>ระบบ</th><th>ทาง</th><th>เวลาเข้า</th><th>จุดเข้า</th><th>SL ตอนนี้</th><th>TP1</th><th>TP2</th><th>TP3</th><th>สถานะ</th></tr></thead><tbody id="pos"></tbody></table></div>
 
-<h2 id="positions">ไม้ที่เปิดอยู่</h2>
-<div class="card scroll"><table>
- <thead><tr><th>ระบบ</th><th>ทาง</th><th>Lot</th><th>จุดเข้า</th><th>SL</th><th>TP</th><th>กำไร/ขาดทุน</th></tr></thead>
- <tbody id="pos"></tbody></table></div>
+<h2 id="monthly">ผลรายเดือน</h2>
+<div class="card scroll"><table><thead><tr><th>เดือน</th><th>ไม้</th><th>ชนะ</th><th>แพ้</th><th>เสมอทุน</th><th>กำไรเดือน</th><th>กำไรสะสม</th><th>ย่อลึกสุดในเดือน</th></tr></thead><tbody id="mon"></tbody></table></div>
+<h2>ผลแยกตามระบบ</h2>
+<div class="card scroll"><table><thead><tr><th>ระบบ</th><th>ไม้</th><th>ชนะ</th><th>แพ้</th><th>เสมอทุน</th><th>สุทธิ</th></tr></thead><tbody id="bysys"></tbody></table></div>
 
-<h2 id="monthly">ผลรายเดือน (ทุกระบบรวมกัน)</h2>
-<div class="stats" id="ystats"></div>
-<div class="card scroll" style="margin-top:10px"><table>
- <thead><tr><th>เดือน</th><th>ไม้</th><th>ชนะ</th><th>แพ้</th><th>สุทธิ</th><th>สะสม</th></tr></thead>
- <tbody id="mon"></tbody></table></div>
+<h2 id="hist">ประวัติการเทรด <span class="kv" id="hcount"></span></h2>
+<p><select id="fsys" style="background:#121a26;color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit"></select></p>
+<div class="card scroll"><table><thead><tr><th>เวลาเข้า</th><th>ระบบ</th><th>ทาง</th><th>จุดเข้า</th><th>SL</th><th>ออกที่</th><th>เวลาออก</th><th>กำไร/ขาดทุน</th><th>ยอดเงินหลังจบ</th></tr></thead><tbody id="htb"></tbody></table></div>
+<p><button id="more">ดูเพิ่ม</button></p>
 
-<footer>ข้อมูลส่งมาจาก MT5 ในคอมผ่าน EA "9K Reporter" (ไม่เทรด แค่รายงาน) · กราฟจาก TradingView ราคา OANDA อาจต่างจาก Exness เล็กน้อย · ไม่ใช่คำแนะนำการลงทุน</footer>
+<footer>ข้อมูลพอร์ต ประวัติเทรด กราฟ และราคา มาจาก TradingView ทั้งหมด · คิดสเปรดแล้ว แต่ไม่คิดราคาคลาดตอนส่งคำสั่ง · กติกาถูกเลือกจากข้อมูลช่วงใกล้เคียงกัน ผลจริงมักแย่กว่านี้ · ไม่ใช่คำแนะนำการลงทุน</footer>
 </main>
-
 <script>
 {
-const TF=[["M5","5"],["M15","15"],["H1","60"],["H4","240"]];
 const $=id=>document.getElementById(id);
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const money=(v,cur)=>(v>0?"+":"")+Number(v).toLocaleString("th-TH",{minimumFractionDigits:2,maximumFractionDigits:2})+(cur?" "+cur:"");
-const cls=v=>v>0?"pos":v<0?"neg":"";
+const SYS=["MapPro","Triangle","Pullback","Sweep","Trap","Universe","EW","Trend","PABO","Breakout"];
+const TFN=["30 นาที","15 นาที","15 นาที","15 นาที","15 นาที","15 นาที","15 นาที","1 ชั่วโมง","1 ชั่วโมง","1 ชั่วโมง"];
+const START=10000,RISK=100;
 let cfg={};try{cfg=JSON.parse(localStorage.getItem("9kcfg")||"{}")}catch(e){}
-// ลิงก์ตั้งค่าครั้งเดียว: #c=<url>|<key> → เก็บในเครื่องแล้วลบออกจากแถบที่อยู่
 if(location.hash.startsWith("#c=")){const[u,k]=decodeURIComponent(location.hash.slice(3)).split("|");if(u&&k){cfg={url:u.replace(/\/+$/,""),key:k};try{localStorage.setItem("9kcfg",JSON.stringify(cfg))}catch(e){}}history.replaceState(null,"",location.pathname)}
 addEventListener("hashchange",()=>{if(location.hash.startsWith("#c="))location.reload()});
-let live=null,stat=null,cur="";
+const f=(n,d=0)=>n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const sg=n=>`<span class="${n>0?"pos":n<0?"neg":""}">${n>0?"+":""}${f(n)}</span>`;
+const when=sec=>new Date(sec*1000).toLocaleString("th-TH",{timeZone:"Asia/Bangkok",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const ym=sec=>new Date((sec+25200)*1000).toISOString().slice(0,7);
+const MN=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+const mname=k=>MN[+k.slice(5)-1]+" "+(+k.slice(0,4));
+const cls=r=>r>0.05?"w":r>=-0.3?"b":"l";
+const side=d=>`<span class="pill ${d>0?"b":"s"}">${d>0?"BUY":"SELL"}</span>`;
+let data=null,hist=[],shown=30,curve=[];
+$("chgrid").innerHTML=SYS.map((n,i)=>`<div class="card"><div class="ch-h"><b>${i+1}. ${n} · ${TFN[i]}</b><span class="pill n" id="st${i}">รอข้อมูล</span></div><canvas id="cv${i}"></canvas><div class="lv" id="lv${i}"></div></div>`).join("");
+$("fsys").innerHTML=`<option value="0">ทุกระบบ</option>`+SYS.map((n,i)=>`<option value="${i+1}">${n}</option>`).join("");
 
-// --- กราฟ: แท่งเทียนล้วน + กรอบ Entry/SL/TP · ช่องละ 1 ระบบ
-const SYS=["MapPro","Triangle","Pullback","Sweep","Trap","Universe","EW","Trend","PABO","Breakout"];
-const TFN={MapPro:"30 นาที",Triangle:"15 นาที",Pullback:"15 นาที",Sweep:"15 นาที",Trap:"15 นาที",Universe:"15 นาที",EW:"15 นาที",Trend:"1 ชั่วโมง",PABO:"1 ชั่วโมง",Breakout:"1 ชั่วโมง"};
-const pick=SYS;let chart=null;
-$("chgrid").innerHTML=pick.map((n,i)=>`<div class="card"><div class="ch-h"><b>${i+1}. ${n} · ${TFN[n]}</b><span class="pill n" id="st${i}">รอข้อมูล</span></div><canvas id="cv${i}"></canvas><div class="lv" id="lv${i}"></div></div>`).join("");
-addEventListener("resize",()=>draw());
+function render(){
+ let bal=START,peak=START,low=START,dd=0,ddp=0,up=0,streak=0,mstreak=0,w=0,l=0,b=0;
+ const M={},S={};curve=[START];hist=[];
+ // trades: [t0,t1,ระบบ,ทาง,ขั้น TP,เข้า,SL,ออก,R] เวลาเป็นนาที (เวลาเปิดแท่ง) เรียงตามเวลาจบ
+ for(const t of data.trades){
+  const [t0,t1,e,d,,en,sl,ex,r]=t,v=r*RISK,c=cls(r),end=t1*60+900,k=ym(end);
+  const m=M[k]||(M[k]={n:0,w:0,l:0,b:0,net:0,pk:bal,dd:0});
+  bal+=v;curve.push(bal);m.n++;m[c]++;m.net+=v;m.pk=Math.max(m.pk,bal);m.dd=Math.max(m.dd,m.pk-bal);m.end=bal;
+  peak=Math.max(peak,bal);if(peak-bal>dd){dd=peak-bal;ddp=dd/peak*100}low=Math.min(low,bal);up=Math.max(up,bal-low);
+  if(c=="w")w++;else if(c=="l")l++;else b++;streak=c=="l"?streak+1:0;mstreak=Math.max(mstreak,streak);
+  const x=S[e]||(S[e]={n:0,w:0,l:0,b:0,net:0});x.n++;x[c]++;x.net+=v;
+  hist.push({e,d,en,sl,ex,v,bal,in:t0*60+900,out:end});
+ }
+ hist.reverse();
+ const n=data.trades.length,net=bal-START,first=data.trades[0][0]*60,days=Math.round((data.asof-first)/86400);
+ $("bal").textContent=f(bal)+" USD";$("net").innerHTML=sg(net);$("npos").textContent=data.open.length;
+ $("asof").textContent="TradingView · ดึงเมื่อ "+when(data.asof);
+ $("period").innerHTML=`${when(first).split(" ").slice(0,2).join(" ")} – ${when(data.asof).split(" ").slice(0,2).join(" ")} = <b>${days} วัน</b>`;
+ $("tiles").innerHTML=[["ทุนเริ่มต้น","10,000","USD"],["ยอดเงินตอนนี้",f(bal),"ไม้ที่ปิดแล้ว"],["กำไรสุทธิ",sg(net),(net>=0?"+":"")+f(net/START*100,1)+"%"],["จำนวนไม้",f(n),`ชนะ ${w} · แพ้ ${l} · เสมอ ${b}`],["อัตราชนะ",f(w/n*100)+"%",`แพ้ติดกันมากสุด ${mstreak} ไม้`],["ย่อลึกสุด (Balance)",f(dd),f(ddp,1)+"% จากจุดสูงสุด"],["วิ่งกำไรต่อเนื่องสูงสุด",sg(up),"จากจุดต่ำไปจุดสูง"]]
+  .map(x=>`<div class="card stat"><span>${x[0]}</span><b>${x[1]}</b><span>${x[2]}</span></div>`).join("");
+ $("mon").innerHTML=Object.entries(M).map(([k,m])=>`<tr><td>${mname(k)}</td><td>${m.n}</td><td>${m.w}</td><td>${m.l}</td><td>${m.b}</td><td>${sg(m.net)}</td><td>${sg(m.end-START)}</td><td>${f(m.dd)}</td></tr>`).join("");
+ $("bysys").innerHTML=SYS.map((name,i)=>{const x=S[i+1]||{n:0,w:0,l:0,b:0,net:0};return `<tr><td>${name}</td><td>${x.n}</td><td>${x.w}</td><td>${x.l}</td><td>${x.b}</td><td>${sg(x.net)}</td></tr>`}).join("");
+ // เปิดอยู่: [t0,ระบบ,ทาง,ขั้น,เข้า,SL แรก,SL ตอนนี้,TP1,TP2,TP3]
+ const tp=(v,en)=>Math.abs(v-en)<0.005?"-":v.toFixed(2);
+ $("pos").innerHTML=data.open.map(([t0,e,d,st,en,,now,a,c,g])=>`<tr><td>${SYS[e-1]}</td><td>${side(d)}</td><td>${when(t0*60+900)}</td><td>${en.toFixed(2)}</td><td>${now.toFixed(2)}</td><td>${tp(a,en)}</td><td>${tp(c,en)}</td><td>${tp(g,en)}</td><td>${st?"ถึง TP"+st+" แล้ว":"ถืออยู่"}</td></tr>`).join("")||`<tr><td colspan="9" class="kv">ไม่มีไม้เปิด</td></tr>`;
+ history_();draw();equity();
+}
+function history_(){
+ const sel=+$("fsys").value,list=sel?hist.filter(h=>h.e==sel):hist;
+ $("hcount").textContent=`ทั้งหมด ${list.length} ไม้ · ใหม่สุดอยู่บน`;
+ $("htb").innerHTML=list.slice(0,shown).map(h=>`<tr><td>${when(h.in)}</td><td>${SYS[h.e-1]}</td><td>${side(h.d)}</td><td>${h.en.toFixed(2)}</td><td>${h.sl.toFixed(2)}</td><td>${h.ex.toFixed(2)}</td><td>${when(h.out)}</td><td>${sg(h.v)}</td><td>${f(h.bal)}</td></tr>`).join("");
+ $("more").style.display=shown<list.length?"":"none";
+}
+$("fsys").onchange=()=>{shown=30;history_()};
+$("more").onclick=()=>{shown+=100;history_()};
+
+function equity(){
+ if(curve.length<2)return;
+ const c=$("eqc"),w=c.clientWidth,h=c.clientHeight,r=devicePixelRatio||1;c.width=w*r;c.height=h*r;const g=c.getContext("2d");g.scale(r,r);
+ const lo=Math.floor(Math.min(...curve)/5000)*5000,hi=Math.ceil(Math.max(...curve)/5000)*5000,X=i=>50+i*(w-56)/(curve.length-1),Y=v=>10+(hi-v)*(h-20)/(hi-lo||1);
+ g.font="11px sans-serif";g.strokeStyle="#223047";g.fillStyle="#8ea0b8";
+ for(let v=lo;v<=hi;v+=5000){g.beginPath();g.moveTo(50,Y(v));g.lineTo(w,Y(v));g.stroke();g.fillText(f(v),2,Y(v)+4)}
+ g.strokeStyle="#19c39c";g.lineWidth=2;g.beginPath();curve.forEach((v,i)=>i?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v)));g.stroke();
+}
+
 function draw(){
- if(!chart||!chart.sig)return;
- pick.forEach((name,i)=>{
-  const g=chart.sig.find(x=>x.n==name);if(!g)return;
-  // g.w = แท่งช่วงของไม้ล่าสุดของระบบนี้ (ถ้าตัวรายงานรุ่นเก่า ใช้แท่งล่าสุดแทน)
-  const bars=(g.w||(chart.tf&&chart.tf["m"+g.tf])||[]).map(b=>b.slice());if(!bars.length)return;
-  const sec=g.step||g.tf*60,open=g.st==1||g.st==3;
-  if(open&&live&&live.bid){const b=bars[bars.length-1];b[4]=live.bid;b[2]=Math.max(b[2],live.bid);b[3]=Math.min(b[3],live.bid)}
+ if(!data)return;
+ SYS.forEach((name,i)=>{
+  const g=data.latest.find(x=>x.n==name);if(!g)return;
+  const bars=g.w||[];if(!bars.length)return;
+  const open=g.st==1;
   const cv=$("cv"+i),W=cv.clientWidth,H=cv.clientHeight,r=devicePixelRatio||1;
   cv.width=W*r;cv.height=H*r;const c=cv.getContext("2d");c.scale(r,r);
   const n=bars.length,slots=Math.max(n+8,36),step=W/slots,x=k=>(k+2)*step;
-  const has=g.d&&(open||(g.st==2&&g.end>bars[0][0]));
-  const lv=has?[g.e,g.sl,g.now,g.t1,g.t2,g.t3].filter(v=>v):[];
+  const lv=[g.e,g.sl,g.now,g.t1,g.t2,g.t3].filter(v=>v);
   const lo=Math.min(...bars.map(b=>b[3]),...lv),hi=Math.max(...bars.map(b=>b[2]),...lv);
   const pad=(hi-lo)*.07,y=p=>(hi+pad-p)/(hi-lo+2*pad)*H;
-  let a=0,z=n-1,x0=0,x1=W;
+  let a=0,z=n-1;bars.forEach((b,k)=>{if(b[0]<g.t)a=k;if(!open&&b[0]<g.end)z=k});
+  const x0=x(a),x1=Math.max(open?W-4:x(z)+step/2,x0+step*8);
+  const fill=(p,q,col)=>{c.fillStyle=col;c.fillRect(x0,Math.min(y(p),y(q)),x1-x0,Math.abs(y(p)-y(q)))};
   const line=(p,col,dash)=>{c.strokeStyle=col;c.lineWidth=1.8;c.setLineDash(dash||[]);c.beginPath();c.moveTo(x0,y(p));c.lineTo(x1,y(p));c.stroke();c.setLineDash([])};
-  if(has){
-   bars.forEach((b,k)=>{if(b[0]<g.t)a=k;if(g.st==2&&b[0]<g.end)z=k});
-   x0=x(a);x1=Math.max(open?W-4:x(z)+step/2,x0+step*8);
-   const fill=(p,q,col)=>{c.fillStyle=col;c.fillRect(x0,Math.min(y(p),y(q)),x1-x0,Math.abs(y(p)-y(q)))};
-   fill(g.e,g.sl,"rgba(239,83,80,.20)");
-   let prev=g.e;[g.t1,g.t2,g.t3].forEach((p,k)=>{if(p){fill(prev,p,g.hit>=k+1?"rgba(38,166,154,.32)":"rgba(38,166,154,.10)");prev=p}});
-   line(g.e,"#f7a600");line(g.sl,"#ef5350");[g.t1,g.t2,g.t3].forEach(p=>{if(p)line(p,"#26a69a")});
-   if(g.now!=g.sl)line(g.now,"#ef5350",[5,4]);
-  }
-  bars.forEach((b,k)=>{const col=b[4]>=b[1]?"#26a69a":"#ef5350",w=Math.max(1,step*.65);c.fillStyle=col;c.fillRect(x(k)-.5,y(b[2]),1,y(b[3])-y(b[2]));c.fillRect(x(k)-w/2,y(Math.max(b[1],b[4])),w,Math.max(1,Math.abs(y(b[1])-y(b[4]))))});
-  if(has){
-   const dot=(px,py,col)=>{c.beginPath();c.arc(px,py,6,0,7);c.fillStyle=col;c.fill();c.lineWidth=2;c.strokeStyle="#fff";c.stroke()};
-   dot(x0,y(g.e),"#f7a600"); // จุดเข้า
-   if(g.st==2)dot(x(z),y(g.hit==3?g.t3:g.now),g.hit==3?"#26a69a":"#ef5350"); // จุดจบไม้
-   const u=g.d>0?1:-1,ay=Math.max(20,Math.min(H-20,y(g.e)+u*26)); // ลูกศรชี้จุดเข้า
-   c.fillStyle=g.d>0?"#26a69a":"#ef5350";c.beginPath();c.moveTo(x0,ay-11*u);c.lineTo(x0-8,ay);c.lineTo(x0-3,ay);c.lineTo(x0-3,ay+9*u);c.lineTo(x0+3,ay+9*u);c.lineTo(x0+3,ay);c.lineTo(x0+8,ay);c.closePath();c.fill();
-  }
-  const side=g.d>0?"BUY":"SELL",pill=$("st"+i);
-  let txt="ยังไม่มีสัญญาณ",pc="n";
-  if(g.st==1){txt=side+" ถืออยู่"+(g.hit?" · ถึง TP"+g.hit:"");pc=g.d>0?"b":"s"}
-  else if(g.st==3){txt="รอทะลุ "+side;pc=g.d>0?"b":"s"}
-  else if(g.st==2)txt="รอสัญญาณใหม่ · ไม้ก่อน "+(g.hit==3?"ถึง TP สุดท้าย":g.hit?"ถึง TP"+g.hit+" แล้วออก":"โดน SL");
-  pill.className="pill "+pc;pill.textContent=txt;
-  const f=v=>v.toFixed(2),when=new Date((g.t)*1000).toLocaleString("th-TH",{timeZone:"Asia/Bangkok",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
-  $("lv"+i).innerHTML=g.d?`<span>${g.tf==60?"H1":"M"+g.tf} · ${side} ${when}</span><span style="color:#f7a600">เข้า ${f(g.e)}</span><span class="neg">SL ${f(g.sl)}${g.now!=g.sl?" → "+f(g.now):""}</span>`+[g.t1,g.t2,g.t3].filter(v=>v).map((v,k)=>`<span class="pos">TP${k+1} ${f(v)}</span>`).join(""):"";
+  fill(g.e,g.sl,"rgba(239,83,80,.20)");
+  let prev=g.e;[g.t1,g.t2,g.t3].forEach((p,k)=>{if(p){fill(prev,p,g.hit>=k+1?"rgba(38,166,154,.32)":"rgba(38,166,154,.10)");prev=p}});
+  line(g.e,"#f7a600");line(g.sl,"#ef5350");[g.t1,g.t2,g.t3].forEach(p=>{if(p)line(p,"#26a69a")});
+  if(g.now!=g.sl)line(g.now,"#ef5350",[5,4]);
+  bars.forEach((b,k)=>{const col=b[4]>=b[1]?"#26a69a":"#ef5350",bw=Math.max(1,step*.65);c.fillStyle=col;c.fillRect(x(k)-.5,y(b[2]),1,y(b[3])-y(b[2]));c.fillRect(x(k)-bw/2,y(Math.max(b[1],b[4])),bw,Math.max(1,Math.abs(y(b[1])-y(b[4]))))});
+  const dot=(px,py,col)=>{c.beginPath();c.arc(px,py,6,0,7);c.fillStyle=col;c.fill();c.lineWidth=2;c.strokeStyle="#fff";c.stroke()};
+  dot(x0,y(g.e),"#f7a600");
+  const exit=g.hit==3?g.t3:(name=="Breakout"&&g.hit==2)?g.t2:g.now,won=(exit-g.e)*g.d>0;
+  if(!open)dot(x(z),y(exit),won?"#26a69a":"#ef5350");
+  const u=g.d>0?1:-1,ay=Math.max(20,Math.min(H-20,y(g.e)+u*26));
+  c.fillStyle=g.d>0?"#26a69a":"#ef5350";c.beginPath();c.moveTo(x0,ay-11*u);c.lineTo(x0-8,ay);c.lineTo(x0-3,ay);c.lineTo(x0-3,ay+9*u);c.lineTo(x0+3,ay+9*u);c.lineTo(x0+3,ay);c.lineTo(x0+8,ay);c.closePath();c.fill();
+  const s=g.d>0?"BUY":"SELL",pill=$("st"+i);
+  pill.className="pill "+(open?(g.d>0?"b":"s"):"n");
+  pill.textContent=open?s+" ถืออยู่"+(g.hit?" · ถึง TP"+g.hit:""):"ไม้ก่อน "+(g.hit==3?"ถึง TP สุดท้าย":g.hit?"ถึง TP"+g.hit+" แล้วออก":"โดน SL");
+  $("lv"+i).innerHTML=`<span>${g.tf==60?"H1":"M"+g.tf} · ${s} ${when(g.t)}</span><span style="color:#f7a600">เข้า ${g.e.toFixed(2)}</span><span class="neg">SL ${g.sl.toFixed(2)}${g.now!=g.sl?" → "+g.now.toFixed(2):""}</span>`+[g.t1,g.t2,g.t3].map((v,k)=>v?`<span class="pos">TP${k+1} ${v.toFixed(2)}</span>`:"").join("");
  });
 }
 
-// --- ตั้งค่า
 function showSetup(v){$("setup").style.display=v?"block":"none";$("iurl").value=cfg.url||"";$("ikey").value=cfg.key||""}
 $("cfg").onclick=e=>{e.preventDefault();showSetup(true)};
 $("cancel").onclick=()=>showSetup(false);
-$("save").onclick=()=>{cfg={url:$("iurl").value.trim().replace(/\/+$/,""),key:$("ikey").value.trim()};try{localStorage.setItem("9kcfg",JSON.stringify(cfg))}catch(e){}showSetup(false);poll(true)};
-
-// --- วาด
-function render(){
- const L=live,S=stat;
- if(L){
-  cur=L.cur||"";
-  const mid=(L.bid+L.ask)/2,ch=mid-L.dayOpen;
-  $("px").textContent=mid.toFixed(2);
-  $("chg").innerHTML=`<span class="${cls(ch)}">${ch>=0?"+":""}${ch.toFixed(2)} (${(ch/L.dayOpen*100).toFixed(2)}%)</span>`;
-  $("bal").textContent=money(L.bal,cur).replace("+","");$("eq").textContent=money(L.eq,cur).replace("+","");
-  $("npos").textContent=L.pos.length;
-  L.bias.forEach(b=>{const p=$("p"+b.tf);if(!p)return;const side=b.buy>=55?"b":b.buy<=45?"s":"n";
-   p.className="pill "+side;p.textContent=side=="b"?b.buy+"% ฝั่งซื้อ":side=="s"?(100-b.buy)+"% ฝั่งขาย":"กลางๆ "+b.buy+"%";
-   $("g"+b.tf).style.width=b.buy+"%";$("w"+b.tf).textContent=b.why||""});
-  $("pos").innerHTML=L.pos.length?L.pos.map(p=>`<tr><td>${esc(p.sys)}</td><td><span class="pill ${p.dir>0?"b":"s"}">${p.dir>0?"BUY":"SELL"}</span></td><td>${p.lot}</td><td>${p.e.toFixed(2)}</td><td>${p.sl?p.sl.toFixed(2):"-"}</td><td>${p.tp?p.tp.toFixed(2):"-"}</td><td class="${cls(p.pl)}">${money(p.pl,cur)}</td></tr>`).join(""):`<tr><td colspan="7" class="kv">ไม่มีไม้เปิด</td></tr>`;
- }
- // สรุปง่ายๆ
- if(L&&L.bias.length){
-  const up=L.bias.filter(b=>b.buy>=55).length,dn=L.bias.filter(b=>b.buy<=45).length,all=L.bias.length;
-  const dir=up==all?["ขึ้นทุกกราฟ","pos"]:dn==all?["ลงทุกกราฟ","neg"]:["ยังไม่ไปทางเดียวกัน",""];
-  const mo=S&&S.months.length?S.months[S.months.length-1]:null;
-  const box=(t,v,c,sub)=>`<div class="card stat"><span>${t}</span><b class="${c}">${v}</b><span>${sub}</span></div>`;
-  $("easy").innerHTML=box("เงินในบัญชี"+(L.real===false?" (ทดลอง)":L.real?" (จริง)":""),money(L.bal,cur).replace("+",""),"","หน่วยเดียวกับ MT5")
-   +(mo?box("เดือนนี้"+(mo.net<0?" ขาดทุน":" กำไร"),money(mo.net,cur),cls(mo.net),`${mo.n} ไม้ · ชนะ ${mo.w} · แพ้ ${mo.l}`):"")
-   +box("ไม้ที่เปิดอยู่",L.pos.length+" ไม้","",L.pos.length?"ดูรายละเอียดด้านล่าง":"ตอนนี้ไม่มีไม้ค้าง")
-   +box("ทิศทางกราฟ",dir[0],dir[1],`ขึ้น ${up} · ลง ${dn} · กลางๆ ${all-up-dn} (จาก ${all} กราฟ)`);
- }
- // ห้องประชุม
- const names=S?S.sys.map(s=>s.n):[];
- let up=0,dn=0,wait=0;
- const rows=(S?S.sys:[]).map(s=>{
-  const p=L?L.pos.find(x=>x.sys==s.n):null,o=L?L.ord.find(x=>x.sys==s.n):null;
-  let st=`<span class="pill n">รอสัญญาณ</span>`;
-  if(p){p.dir>0?up++:dn++;st=`<span class="pill ${p.dir>0?"b":"s"}">${p.dir>0?"ถือ BUY":"ถือ SELL"} ${money(p.pl,"")}</span>`}
-  else if(o){st=`<span class="pill ${o.dir>0?"b":"s"}">ตั้งรอ ${o.dir>0?"BUY":"SELL"} ${o.e.toFixed(2)}</span>`}
-  else wait++;
-  return `<tr><td>${esc(s.n)}</td><td>${st}</td><td class="${cls(s.day)}">${money(s.day,"")}</td><td class="${cls(s.mon)}">${money(s.mon,"")}</td><td class="${cls(s.yr)}">${money(s.yr,"")}</td><td>${s.w}/${s.l}</td></tr>`}).join("");
- $("sys").innerHTML=rows||`<tr><td colspan="6" class="kv">รอข้อมูลจาก MT5</td></tr>`;
- if(L){
-  const avg=Math.round(L.bias.reduce((a,b)=>a+b.buy,0)/L.bias.length);
-  const big=L.bias.filter(b=>b.tf=="H1"||b.tf=="H4"),small=L.bias.filter(b=>b.tf=="M5"||b.tf=="M15");
-  const bigB=big.reduce((a,b)=>a+b.buy,0)/big.length,smB=small.reduce((a,b)=>a+b.buy,0)/small.length;
-  let head,cl,txt;
-  if(avg>=60){head="เอียงฝั่งซื้อ "+avg+"%";cl="pos"}else if(avg<=40){head="เอียงฝั่งขาย "+(100-avg)+"%";cl="neg"}else{head="ยังไม่ชัด ("+avg+"% ซื้อ)";cl=""}
-  txt=(bigB>=55&&smB<=45)?"ภาพใหญ่ขึ้น แต่กราฟเล็กกำลังย่อ — รอจังหวะย่อจบก่อนซื้อ":(bigB<=45&&smB>=55)?"ภาพใหญ่ลง แต่กราฟเล็กกำลังเด้ง — รอเด้งจบก่อนขาย":(Math.abs(bigB-50)<6)?"ไทม์เฟรมใหญ่ยังไม่เลือกทาง ระวังกราฟแกว่ง":"ไทม์เฟรมใหญ่และเล็กไปทางเดียวกัน";
-  if((bigB>=55&&smB<=45)||(bigB<=45&&smB>=55)){head="กราฟเล็กกับกราฟใหญ่สวนกัน";cl=""}
-  $("verdict").innerHTML=`<big class="${cl}">${head}</big>${txt} · ระบบถือ BUY ${up} · ถือ SELL ${dn} · รอ ${wait}`;
- }
- // รายเดือน
- if(S){
-  let c=0;const ms=S.months.filter(m=>m.m.startsWith(String(S.year)));
-  const tN=ms.reduce((a,m)=>a+m.n,0),tW=ms.reduce((a,m)=>a+m.w,0),tL=ms.reduce((a,m)=>a+m.l,0);
-  $("ystats").innerHTML=[["สุทธิปีนี้",money(S.yrNet,cur),cls(S.yrNet)],["ไม้ทั้งหมด",tN,""],["ชนะ / แพ้",tW+" / "+tL,""],["ขาดทุนสะสมลึกสุด",money(-S.dd,cur),"neg"],["กำไรต่อเนื่องสูงสุด",money(S.runup,cur),"pos"]]
-   .map(([k,v,c])=>`<div class="card stat"><span>${k}</span><b class="${c}">${v}</b></div>`).join("");
-  $("mon").innerHTML=S.months.map(m=>{c+=m.net;return `<tr><td>${esc(m.m)}</td><td>${m.n}</td><td>${m.w}</td><td>${m.l}</td><td class="${cls(m.net)}">${money(m.net,"")}</td><td class="${cls(c)}">${money(c,"")}</td></tr>`}).join("")||`<tr><td colspan="6" class="kv">ยังไม่มีไม้ที่ปิด</td></tr>`;
- }
+$("save").onclick=()=>{cfg={url:$("iurl").value.trim().replace(/\/+$/,""),key:$("ikey").value.trim()};try{localStorage.setItem("9kcfg",JSON.stringify(cfg))}catch(e){}showSetup(false);load()};
+async function load(){
+ if(!cfg.url||!cfg.key){$("msg").textContent="เครื่องนี้ยังไม่ได้เชื่อม ให้เปิดลิงก์ตั้งค่าหนึ่งครั้ง";return}
+ try{
+  const r=await fetch(`${cfg.url}/9k/${encodeURIComponent(cfg.key)}/tv.json`,{cache:"no-store"});if(!r.ok)throw 0;
+  const d=await r.json();if(!d){$("msg").textContent="ยังไม่มีข้อมูล";return}
+  d.open=d.open||[];
+  if(!data||d.asof!=data.asof){data=d;render()}
+  $("msg").textContent="";
+ }catch(e){$("msg").textContent="โหลดข้อมูลไม่สำเร็จ จะลองใหม่"}
 }
-
-function status(){
- const el=$("st");
- if(!cfg.url||!cfg.key){el.className="kv off";$("stx").textContent="ยังไม่เชื่อมต่อ";return}
- if(!live){el.className="kv off";$("stx").textContent="รอข้อมูลจาก MT5";return}
- const age=Math.round(Date.now()/1000-live.t);
- el.className="kv "+(age<20?"live":age<120?"stale":"off");
- $("stx").textContent=age<20?"สด · อัปเดต "+age+" วิที่แล้ว":age<120?"ช้า · "+age+" วิที่แล้ว":"ขาดการเชื่อมต่อ · ล่าสุด "+new Date(live.t*1000).toLocaleString("th-TH");
+addEventListener("resize",()=>{draw();equity()});
+load();setInterval(()=>{if(!document.hidden)load()},60000);
 }
-
-// --- ดึงข้อมูล
-let lastStat=0,lastChart=0;
-async function get(p){const r=await fetch(`${cfg.url}/9k/${encodeURIComponent(cfg.key)}/${p}.json`,{cache:"no-store"});if(!r.ok)throw r.status;return r.json()}
-async function poll(force){
- if(!cfg.url||!cfg.key){$("demo1").textContent="· เครื่องนี้ยังไม่ได้เชื่อม ให้เปิดลิงก์ตั้งค่าหนึ่งครั้ง";status();return}
- $("demo1").textContent="";
- try{const l=await get("live");if(l)live={...l,pos:l.pos||[],ord:l.ord||[],bias:l.bias||[]}}catch(e){}
- if(force||Date.now()-lastStat>30000){try{const s=await get("stat");if(s){stat={...s,sys:s.sys||[],months:s.months||[]};lastStat=Date.now()}}catch(e){}}
- if(force||Date.now()-lastChart>30000){try{const k=await get("chart");if(k){chart=k;lastChart=Date.now()}}catch(e){}}
- render();draw();status();
-}
-poll(true);
-let busy=false;
-setInterval(async()=>{if(busy||document.hidden)return;busy=true;try{await poll(false)}finally{busy=false}},1000);
-setInterval(status,1000);
-if(!cfg.url)showSetup(false);
-}
-</script>
-<script>
-(()=>{
-const d="0701:9899 0702:10062 0703:10318 0707:10015 0708:10484 0709:10590 0710:10589 0711:10284 0713:10081 0714:10335 0715:10243 0716:10242 0717:10403 0721:10598 0722:10892 0723:11602 0724:11553 0727:11257 0728:11927 0730:11790 0731:11686 0803:11487 0804:11681 0805:12912 0806:12745 0807:13480 0810:13378 0811:13776 0812:13841 0813:15250 0814:15649 0817:15538 0818:14941 0819:15242 0820:14836 0821:15574 0824:15578 0825:16312 0826:16507 0827:16106 0828:16170 0831:16221 0901:16120 0902:16283 0903:16382 0904:16680 0908:16478 0909:16378 0910:16176 0911:15875 0914:15773 0915:15673 0916:15523 0917:15827 0918:15521 0921:15217 0922:14909 0923:14807 0924:15611 0925:15304 0928:16689 0929:16385 0930:16584 1001:16381 1002:16713 1005:16810 1006:16410 1007:17143 1008:16938 1009:16935 1012:16731 1013:16422 1014:16820 1015:16876 1016:16667 1019:16565 1020:17055 1021:16648 1022:16593 1023:17132 1026:17090 1027:17414 1028:17106 1029:17005 1030:17840 1102:18094 1103:18090 1104:18191 1105:18584 1106:18282 1107:18181 1109:18637 1110:18538 1111:18336 1112:20487 1113:20082 1116:20398 1117:20195 1118:20731 1119:21469 1120:22845 1123:22874 1124:22671 1125:24203 1126:24567 1127:24568 1130:24967 1201:24766 1203:24831 1204:25264 1207:25060 1208:24757 1209:24655 1210:24724 1211:24883 1214:24991 1215:24789 1217:24643 1218:24744 1219:24695 1221:24603 1222:24959 1223:25156 1224:24955 1229:25152 1230:24946".split(' ').map(x=>x.split(':'));
-const M=[['ก.ค.',77,32,39,6,1686,11686,859],['ส.ค.',87,39,47,1,4535,16221,1012],['ก.ย.',61,19,37,5,363,16584,1872],['ต.ค.',71,24,41,6,1256,17840,721],['พ.ย.',84,44,37,3,7127,24967,608],['ธ.ค. (ถึง 30)',51,20,28,3,-21,24946,710]];
-const S=[['Map Pro',46,17,29,546],['Triangle',22,10,12,896],['Pullback',55,30,25,643],['Sweep',15,8,7,1676],['Trap',158,48,86,7273],['Universe',24,15,9,370],['EW',53,21,32,643],['Trend',25,11,14,1126],['PABO',14,8,6,686],['Breakout',19,10,9,1088]];
-const f=n=>n.toLocaleString('en-US'), sg=n=>`<span style="color:var(--${n<0?'sell':'buy'})">${n>0?'+':''}${f(n)}</span>`, q=i=>document.getElementById(i);
-q('btTiles').innerHTML=[['เงินปลายงวด','24,946','จาก 10,000'],['กำไรสุทธิ',sg(14946),'+149.5%'],['จำนวนไม้','431','ชนะ 178 · แพ้ 229 · เสมอ 24'],['อัตราชนะ','41%','แพ้ติดกันมากสุด 12 ไม้'],['ย่อลึกสุด (Balance)','1,872','11.2% จากจุดสูงสุด'],['วิ่งกำไรต่อเนื่องสูงสุด',sg(15387),'จากจุดต่ำไปจุดสูง']].map(x=>`<div class="card stat" style="padding:12px"><span>${x[0]}</span><b style="display:block;font-size:22px">${x[1]}</b><small style="color:var(--mut)">${x[2]}</small></div>`).join('');
-q('btM').innerHTML=M.map(m=>`<tr><td>${m[0]}</td><td>${m[1]}</td><td>${m[2]}</td><td>${m[3]}</td><td>${m[4]}</td><td>${sg(m[5])}</td><td>${sg(m[6]-10000)}</td><td>${f(m[7])}</td></tr>`).join('');
-q('btS').innerHTML=S.map(m=>`<tr><td>${m[0]}</td><td>${m[1]}</td><td>${m[2]}</td><td>${m[3]}</td><td>${sg(m[4])}</td></tr>`).join('');
-const draw=()=>{const c=q('btEq'),w=c.clientWidth,h=c.clientHeight,r=devicePixelRatio||1;c.width=w*r;c.height=h*r;const g=c.getContext('2d');g.scale(r,r);const v=d.map(x=>+x[1]),lo=8000,hi=27000,X=i=>46+i*(w-52)/(v.length-1),Y=n=>8+(hi-n)*(h-28)/(hi-lo);g.font='11px sans-serif';g.strokeStyle='#223047';g.fillStyle='#8ea0b8';for(const n of[10000,15000,20000,25000]){g.beginPath();g.moveTo(46,Y(n));g.lineTo(w,Y(n));g.stroke();g.fillText(f(n),2,Y(n)+4)}let last='';d.forEach((x,i)=>{const m=x[0].slice(0,2);if(m!==last){last=m;g.fillText(M[+m-7][0].slice(0,4),X(i),h-4)}});g.strokeStyle='#19c39c';g.lineWidth=2;g.beginPath();v.forEach((n,i)=>i?g.lineTo(X(i),Y(n)):g.moveTo(X(i),Y(n)));g.stroke()};
-draw();addEventListener('resize',draw);
-})();
 </script>
 </body>
 </html>
