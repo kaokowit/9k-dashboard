@@ -82,7 +82,7 @@ footer{color:var(--mut);font-size:12px;padding:30px 0}
 <div class="tradingview-widget-container" style="margin-top:14px"><div class="tradingview-widget-container__widget"></div>
 <script src="https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js" async>{"symbol":"OANDA:XAUUSD","width":"100%","colorTheme":"dark","isTransparent":true,"locale":"th_TH"}</script></div>
 
-<div class="card" style="padding:12px 14px;margin-top:10px"><b>ผลทดสอบย้อนหลัง ไม่ใช่เงินจริง</b> — สคริปต์ 9K Pro Max MTF v2.0 บน TradingView (XAUUSD OANDA กราฟ 15 นาที) · <span id="period">—</span> · ทุนเริ่ม 10,000 USD · เสี่ยงไม้ละ 100 USD (ไม่ทบต้น) · ข้อมูลเป็นภาพ ณ เวลาที่ดึง <b>ยังไม่อัปเดตเอง</b> (มีแค่ราคาด้านบนที่สด)</div>
+<div class="card" style="padding:12px 14px;margin-top:10px"><b>ผลทดสอบย้อนหลัง ไม่ใช่เงินจริง</b> — สคริปต์ 9K Pro Max MTF v2.0 บน TradingView (XAUUSD OANDA กราฟ 15 นาที) · <span id="period">—</span> · ทุนเริ่ม 10,000 USD · เสี่ยงไม้ละ 3% ของทุนเริ่มต้น = 300 USD (ไม่ทบต้น) · ข้อมูลเป็นภาพ ณ เวลาที่ดึง <b>ยังไม่อัปเดตเอง</b> (มีแค่ราคาด้านบนที่สด)</div>
 <p id="msg" class="kv">กำลังโหลดข้อมูล…</p>
 
 <h2 id="port">พอร์ต</h2>
@@ -113,7 +113,7 @@ footer{color:var(--mut);font-size:12px;padding:30px 0}
 const $=id=>document.getElementById(id);
 const SYS=["MapPro","Triangle","Pullback","Sweep","Trap","Universe","EW","Trend","PABO","Breakout"];
 const TFN=["30 นาที","15 นาที","15 นาที","15 นาที","15 นาที","15 นาที","15 นาที","1 ชั่วโมง","1 ชั่วโมง","1 ชั่วโมง"];
-const START=10000,RISK=100;
+const START=10000,RISK=300;
 let cfg={};try{cfg=JSON.parse(localStorage.getItem("9kcfg")||"{}")}catch(e){}
 if(location.hash.startsWith("#c=")){const[u,k]=decodeURIComponent(location.hash.slice(3)).split("|");if(u&&k){cfg={url:u.replace(/\/+$/,""),key:k};try{localStorage.setItem("9kcfg",JSON.stringify(cfg))}catch(e){}}history.replaceState(null,"",location.pathname)}
 addEventListener("hashchange",()=>{if(location.hash.startsWith("#c="))location.reload()});
