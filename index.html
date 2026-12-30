@@ -51,6 +51,11 @@ button{font:inherit;font-weight:600;background:var(--gold);color:#111;border:0;b
 .ghost{background:transparent;color:var(--mut);border:1px solid var(--line)}
 .demo{color:var(--gold);font-size:13px}
 footer{color:var(--mut);font-size:12px;padding:30px 0}
+#chgrid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:700px){#chgrid{grid-template-columns:1fr}}
+#chgrid select{background:#0b0f17;color:inherit;border:1px solid #2a3547;border-radius:8px;padding:4px 8px;font:inherit;font-weight:700}
+#chgrid canvas{display:block;width:100%;aspect-ratio:1/1;margin:8px 0}
+.lv{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;padding:0 12px 10px}
 </style>
 </head>
 <body>
@@ -63,7 +68,7 @@ footer{color:var(--mut);font-size:12px;padding:30px 0}
   <span class="kv">ไม้เปิดอยู่ <b id="npos">—</b></span>
   <span id="st" class="kv off"><span class="dot"></span><span id="stx">ยังไม่เชื่อมต่อ</span></span>
  </div>
- <nav><a href="#charts">กราฟ 4 ไทม์เฟรม</a><a href="#room">ห้องประชุม</a><a href="#positions">ไม้ที่เปิด</a><a href="#monthly">ผลรายเดือน</a><a href="#" id="cfg">ตั้งค่า</a></nav>
+ <nav><a href="#charts">กราฟสัญญาณ</a><a href="#room">ห้องประชุม</a><a href="#positions">ไม้ที่เปิด</a><a href="#monthly">ผลรายเดือน</a><a href="#" id="cfg">ตั้งค่า</a></nav>
 </div></header>
 
 <main class="wrap">
@@ -77,8 +82,8 @@ footer{color:var(--mut);font-size:12px;padding:30px 0}
 
 <h2>สรุปง่ายๆ ตอนนี้</h2>
 <div id="easy" style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:14px"><div class="card stat"><span>รอข้อมูลจาก MT5</span></div></div>
-<h2 id="charts">กราฟทอง 4 ไทม์เฟรม <span class="demo" id="demo1"></span></h2>
-<div class="grid" id="chgrid"></div>
+<h2 id="charts">กราฟสัญญาณ 9K Pro Max MTF <span class="demo" id="demo1"></span></h2>
+<div id="chgrid"></div>
 
 <h2 id="room">ห้องประชุม 9K</h2>
 <div class="card verdict" id="verdict"><big>—</big><span class="kv">รอข้อมูล</span></div>
@@ -113,19 +118,51 @@ if(location.hash.startsWith("#c=")){const[u,k]=decodeURIComponent(location.hash.
 addEventListener("hashchange",()=>{if(location.hash.startsWith("#c="))location.reload()});
 let live=null,stat=null,cur="";
 
-// --- กราฟ
-$("chgrid").innerHTML=TF.map(([n])=>`<div class="card"><div class="ch-h"><b>XAUUSD · ${n}</b><span class="pill n" id="p${n}">—</span></div><div class="bar"><i id="g${n}" style="width:50%"></i></div><div class="why" id="w${n}"></div><div class="tv" id="tv${n}"></div></div>`).join("");
-function charts(){
- TF.forEach(([n,iv])=>{
-  const box=$("tv"+n);box.className="tv tradingview-widget-container";
-  box.innerHTML='<div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>';
-  const sc=document.createElement("script");sc.async=true;
-  sc.src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
-  sc.textContent=JSON.stringify({symbol:"OANDA:XAUUSD",interval:iv,timezone:"Asia/Bangkok",theme:"dark",style:"1",locale:"th_TH",autosize:true,hide_top_toolbar:true,hide_side_toolbar:true,allow_symbol_change:false,save_image:false,backgroundColor:"#121a26",gridColor:"rgba(255,255,255,0.04)",studies:[{id:"MAExp@tv-basicstudies",inputs:{length:200}}]});
-  box.appendChild(sc);
+// --- กราฟ: แท่งเทียนล้วน + กรอบ Entry/SL/TP · ช่องละ 1 ระบบ
+const SYS=["MapPro","Triangle","Pullback","Sweep","Trap","Universe","EW","Trend","PABO","Breakout"];
+let pick=["MapPro","Trap","Universe","Trend"],chart=null;
+try{const v=JSON.parse(localStorage.getItem("9kpick"));if(Array.isArray(v)&&v.length==4&&v.every(n=>SYS.includes(n)))pick=v}catch(e){}
+$("chgrid").innerHTML=pick.map((n,i)=>`<div class="card"><div class="ch-h"><select id="s${i}">${SYS.map(x=>`<option${x==n?" selected":""}>${x}</option>`).join("")}</select><span class="pill n" id="st${i}">รอข้อมูล</span></div><canvas id="cv${i}"></canvas><div class="lv" id="lv${i}"></div></div>`).join("");
+pick.forEach((n,i)=>$("s"+i).onchange=e=>{pick[i]=e.target.value;try{localStorage.setItem("9kpick",JSON.stringify(pick))}catch(x){}draw()});
+addEventListener("resize",()=>draw());
+function draw(){
+ if(!chart||!chart.tf||!chart.sig)return;
+ pick.forEach((name,i)=>{
+  const g=chart.sig.find(x=>x.n==name);if(!g)return;
+  const bars=(chart.tf["m"+g.tf]||[]).map(b=>b.slice());if(!bars.length)return;
+  if(live&&live.bid){const b=bars[bars.length-1];b[4]=live.bid;b[2]=Math.max(b[2],live.bid);b[3]=Math.min(b[3],live.bid)}
+  const cv=$("cv"+i),W=cv.clientWidth,H=cv.clientHeight,r=devicePixelRatio||1;
+  cv.width=W*r;cv.height=H*r;const c=cv.getContext("2d");c.scale(r,r);
+  const n=bars.length,step=W/(n+8),x=k=>(k+.5)*step,sec=g.tf*60;
+  // กรอบออเดอร์แสดงเมื่อยังถืออยู่ หรือเพิ่งจบภายในช่วงกราฟ
+  const has=g.st==1||g.st==3||(g.st==2&&g.end>bars[0][0]);
+  let lo=Math.min(...bars.map(b=>b[3])),hi=Math.max(...bars.map(b=>b[2]));
+  if(has){const room=(hi-lo)*.6,add=p=>{if(p){hi=Math.max(hi,Math.min(p,hi+room));lo=Math.min(lo,Math.max(p,lo-room))}};const a=lo,z=hi;[g.e,g.sl,g.t1].forEach(add);if(hi-lo>(z-a)*2.2){const m=(hi+lo)/2,h=(z-a)*1.1;lo=Math.min(a,m-h);hi=Math.max(z,m+h)}}
+  const pad=(hi-lo)*.05,y=p=>(hi+pad-p)/(hi-lo+2*pad)*H;
+  if(has){
+   let a=bars.findIndex(b=>b[0]+sec>g.t);if(a<0)a=n-1;
+   let z=n+7;if(g.st==2){z=a;bars.forEach((b,k)=>{if(b[0]<g.end)z=k})}
+   const x0=x(a),x1=Math.max(x(z)+step/2,x0+step*6);
+   const box=(p,q,col,fill)=>{const t=Math.min(y(p),y(q)),h=Math.abs(y(p)-y(q));if(fill){c.fillStyle=fill;c.fillRect(x0,t,x1-x0,h)}c.strokeStyle=col;c.lineWidth=1;c.strokeRect(x0,t,x1-x0,h)};
+   box(g.e,g.sl,"#ef5350","rgba(239,83,80,.18)");
+   let prev=g.e;[[g.t1,1],[g.t2,2],[g.t3,3]].forEach(([p,k])=>{if(p){box(prev,p,"#26a69a",g.hit>=k?"rgba(38,166,154,.28)":null);prev=p}});
+   c.strokeStyle="#f7a600";c.lineWidth=1.5;c.beginPath();c.moveTo(x0,y(g.e));c.lineTo(x1,y(g.e));c.stroke();
+  }
+  bars.forEach((b,k)=>{const col=b[4]>=b[1]?"#26a69a":"#ef5350",w=Math.max(1,step*.65);c.fillStyle=col;c.fillRect(x(k)-.5,y(b[2]),1,y(b[3])-y(b[2]));c.fillRect(x(k)-w/2,y(Math.max(b[1],b[4])),w,Math.max(1,Math.abs(y(b[1])-y(b[4]))))});
+  if(has){ // ลูกศรฝั่ง SL
+   const ax=Math.min(x(n+3),W-14),ay=Math.max(16,Math.min(H-16,y(g.sl)+(g.d>0?14:-14))),u=g.d>0?-1:1;
+   c.fillStyle=g.d>0?"#26a69a":"#ef5350";c.beginPath();c.moveTo(ax,ay+12*u);c.lineTo(ax-9,ay);c.lineTo(ax-4,ay);c.lineTo(ax-4,ay-11*u);c.lineTo(ax+4,ay-11*u);c.lineTo(ax+4,ay);c.lineTo(ax+9,ay);c.closePath();c.fill();
+  }
+  const side=g.d>0?"BUY":"SELL",pill=$("st"+i);
+  let txt="ยังไม่มีสัญญาณ",pc="n";
+  if(g.st==1){txt=side+" ถืออยู่"+(g.hit?" · ถึง TP"+g.hit:"");pc=g.d>0?"b":"s"}
+  else if(g.st==3){txt="รอทะลุ "+side;pc=g.d>0?"b":"s"}
+  else if(g.st==2)txt="รอสัญญาณใหม่ · ไม้ก่อน "+(g.hit==3?"ถึง TP สุดท้าย":g.hit?"ถึง TP"+g.hit+" แล้วออก":"โดน SL");
+  pill.className="pill "+pc;pill.textContent=txt;
+  const f=v=>v.toFixed(2),when=new Date((g.t)*1000).toLocaleString("th-TH",{timeZone:"Asia/Bangkok",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  $("lv"+i).innerHTML=g.d?`<span>${g.tf==60?"H1":"M"+g.tf} · ${side} ${when}</span><span style="color:#f7a600">เข้า ${f(g.e)}</span><span class="neg">SL ${f(g.sl)}${g.now!=g.sl?" → "+f(g.now):""}</span>`+[g.t1,g.t2,g.t3].filter(v=>v).map((v,k)=>`<span class="pos">TP${k+1} ${f(v)}</span>`).join(""):"";
  });
 }
-charts();
 
 // --- ตั้งค่า
 function showSetup(v){$("setup").style.display=v?"block":"none";$("iurl").value=cfg.url||"";$("ikey").value=cfg.key||""}
@@ -192,7 +229,7 @@ function render(){
 
 function status(){
  const el=$("st");
- if(!cfg.url||!cfg.key){el.className="kv off";$("stx").textContent=demo?"ตัวอย่าง (ยังไม่เชื่อม MT5)":"ยังไม่เชื่อมต่อ";return}
+ if(!cfg.url||!cfg.key){el.className="kv off";$("stx").textContent="ยังไม่เชื่อมต่อ";return}
  if(!live){el.className="kv off";$("stx").textContent="รอข้อมูลจาก MT5";return}
  const age=Math.round(Date.now()/1000-live.t);
  el.className="kv "+(age<20?"live":age<120?"stale":"off");
@@ -200,24 +237,15 @@ function status(){
 }
 
 // --- ดึงข้อมูล
-let demo=false,lastStat=0;
+let lastStat=0,lastChart=0;
 async function get(p){const r=await fetch(`${cfg.url}/9k/${encodeURIComponent(cfg.key)}/${p}.json`,{cache:"no-store"});if(!r.ok)throw r.status;return r.json()}
 async function poll(force){
- if(!cfg.url||!cfg.key){loadDemo();return}
- demo=false;$("demo1").textContent="";
+ if(!cfg.url||!cfg.key){$("demo1").textContent="· เครื่องนี้ยังไม่ได้เชื่อม ให้เปิดลิงก์ตั้งค่าหนึ่งครั้ง";status();return}
+ $("demo1").textContent="";
  try{const l=await get("live");if(l)live={...l,pos:l.pos||[],ord:l.ord||[],bias:l.bias||[]}}catch(e){}
  if(force||Date.now()-lastStat>30000){try{const s=await get("stat");if(s){stat={...s,sys:s.sys||[],months:s.months||[]};lastStat=Date.now()}}catch(e){}}
- render();status();
-}
-function loadDemo(){
- demo=true;$("demo1").textContent="· ตัวเลขด้านล่างเป็นตัวอย่าง จนกว่าจะเชื่อม MT5";
- const now=Date.now()/1000;
- live={t:now,sym:"XAUUSDm",bid:3604.1,ask:3604.4,dayOpen:3598.2,dayHigh:3611,dayLow:3592,bal:1000,eq:1012.4,cur:"USD",
-  bias:[{tf:"M5",buy:38,why:"ใต้ EMA200 · ยอด/ก้นต่ำลง"},{tf:"M15",buy:52,why:"เหนือ EMA200"},{tf:"H1",buy:75,why:"เหนือ EMA200 · ยอด/ก้นยกสูง"},{tf:"H4",buy:80,why:"เหนือ EMA200 · ยอด/ก้นยกสูง · ทะลุยอดล่าสุด"}],
-  pos:[{sys:"Pro Max",dir:1,lot:0.05,e:3601.2,sl:3594.8,tp:3620.4,pl:14.5}],ord:[{sys:"Trap",dir:-1,e:3612.5,sl:3618,tp:3596}]};
- stat={year:2026,sys:["Pro Max","Pro M5","Trap","Trend","Swift","Consensus","PB3","MP2","Burst","Universe"].map((n,i)=>({n,day:[14.5,0,-8.2,0,6,0,0,0,0,0][i],mon:[120,-30,45,10,-12,25,0,8,0,-5][i],yr:[640,-80,210,95,-40,130,20,35,0,-5][i],w:[30,8,15,9,6,12,2,4,0,0][i],l:[18,12,9,7,8,8,2,3,0,1][i]})),
-  months:["01","02","03","04","05","06","07","08","09","10","11","12"].map((m,i)=>({m:"2026-"+m,n:20+i%5,w:11+i%4,l:9-i%3,net:[85,-40,120,60,-25,90,45,-30,110,70,15,100][i]})),yrNet:600,dd:95,runup:420};
- render();status();
+ if(force||Date.now()-lastChart>10000){try{const k=await get("chart");if(k){chart=k;lastChart=Date.now()}}catch(e){}}
+ render();draw();status();
 }
 poll(true);
 setInterval(()=>poll(false),3000);
