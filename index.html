@@ -82,7 +82,7 @@ footer{color:var(--mut);font-size:12px;padding:30px 0}
 <div class="tradingview-widget-container" style="margin-top:14px"><div class="tradingview-widget-container__widget"></div>
 <script src="https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js" async>{"symbol":"OANDA:XAUUSD","width":"100%","colorTheme":"dark","isTransparent":true,"locale":"th_TH"}</script></div>
 
-<div class="card" style="padding:12px 14px;margin-top:10px"><b>ผลทดสอบย้อนหลัง ไม่ใช่เงินจริง</b> — สคริปต์ 9K Pro Max MTF v2.0 บน TradingView (XAUUSD OANDA กราฟ 15 นาที) · <span id="period">—</span> · ทุนเริ่ม 10,000 USD · เสี่ยงไม้ละ 3% ของทุนเริ่มต้น = 300 USD (ไม่ทบต้น) · ข้อมูลเป็นภาพ ณ เวลาที่ดึง <b>ยังไม่อัปเดตเอง</b> (มีแค่ราคาด้านบนที่สด)</div>
+<div class="card" style="padding:12px 14px;margin-top:10px"><b>ผลทดสอบย้อนหลัง ไม่ใช่เงินจริง</b> — สคริปต์ 9K Pro Max MTF v2.0 บน TradingView (XAUUSD OANDA กราฟ 15 นาที) · <span id="period">—</span> · ทุนเริ่ม 10,000 USD · เสี่ยงไม้ละ 3% ของยอดเงินตอนเปิดไม้ (ทบต้น) · ข้อมูลเป็นภาพ ณ เวลาที่ดึง <b>ยังไม่อัปเดตเอง</b> (มีแค่ราคาด้านบนที่สด)</div>
 <p id="msg" class="kv">กำลังโหลดข้อมูล…</p>
 
 <h2 id="port">พอร์ต</h2>
@@ -113,7 +113,7 @@ footer{color:var(--mut);font-size:12px;padding:30px 0}
 const $=id=>document.getElementById(id);
 const SYS=["MapPro","Triangle","Pullback","Sweep","Trap","Universe","EW","Trend","PABO","Breakout"];
 const TFN=["30 นาที","15 นาที","15 นาที","15 นาที","15 นาที","15 นาที","15 นาที","1 ชั่วโมง","1 ชั่วโมง","1 ชั่วโมง"];
-const START=10000,RISK=300;
+const START=10000,RISK=0.03;
 let cfg={};try{cfg=JSON.parse(localStorage.getItem("9kcfg")||"{}")}catch(e){}
 if(location.hash.startsWith("#c=")){const[u,k]=decodeURIComponent(location.hash.slice(3)).split("|");if(u&&k){cfg={url:u.replace(/\/+$/,""),key:k};try{localStorage.setItem("9kcfg",JSON.stringify(cfg))}catch(e){}}history.replaceState(null,"",location.pathname)}
 addEventListener("hashchange",()=>{if(location.hash.startsWith("#c="))location.reload()});
@@ -131,13 +131,16 @@ $("fsys").innerHTML=`<option value="0">ทุกระบบ</option>`+SYS.map((
 
 function render(){
  let bal=START,peak=START,low=START,dd=0,ddp=0,up=0,streak=0,mstreak=0,w=0,l=0,b=0;
- const M={},S={};curve=[START];hist=[];
+ const M={},S={},done=[];curve=[START];hist=[];
  // trades: [t0,t1,ระบบ,ทาง,ขั้น TP,เข้า,SL,ออก,R] เวลาเป็นนาที (เวลาเปิดแท่ง) เรียงตามเวลาจบ
  for(const t of data.trades){
-  const [t0,t1,e,d,,en,sl,ex,r]=t,v=r*RISK,c=cls(r),end=t1*60+900,k=ym(end);
-  const m=M[k]||(M[k]={n:0,w:0,l:0,b:0,net:0,pk:bal,dd:0});
-  bal+=v;curve.push(bal);m.n++;m[c]++;m.net+=v;m.pk=Math.max(m.pk,bal);m.dd=Math.max(m.dd,m.pk-bal);m.end=bal;
-  peak=Math.max(peak,bal);if(peak-bal>dd){dd=peak-bal;ddp=dd/peak*100}low=Math.min(low,bal);up=Math.max(up,bal-low);
+  const [t0,t1,e,d,,en,sl,ex,r]=t,c=cls(r),end=t1*60+900,k=ym(end);
+  // ทบต้น: เสี่ยง 3% ของยอดเงินจากไม้ที่ปิดแล้ว ณ ตอนเปิดไม้นั้น
+  let base=START;for(let i=done.length-1;i>=0;i--)if(done[i][0]<=t0){base=done[i][1];break}
+  const v=r*base*RISK;
+  const m=M[k]||(M[k]={n:0,w:0,l:0,b:0,net:0,pk:bal,dd:0,ddp:0});
+  bal+=v;curve.push(bal);done.push([t1,bal]);m.n++;m[c]++;m.net+=v;m.pk=Math.max(m.pk,bal);m.dd=Math.max(m.dd,m.pk-bal);m.ddp=Math.max(m.ddp,(m.pk-bal)/m.pk*100);m.end=bal;
+  peak=Math.max(peak,bal);dd=Math.max(dd,peak-bal);ddp=Math.max(ddp,(peak-bal)/peak*100);low=Math.min(low,bal);up=Math.max(up,bal-low);
   if(c=="w")w++;else if(c=="l")l++;else b++;streak=c=="l"?streak+1:0;mstreak=Math.max(mstreak,streak);
   const x=S[e]||(S[e]={n:0,w:0,l:0,b:0,net:0});x.n++;x[c]++;x.net+=v;
   hist.push({e,d,en,sl,ex,v,bal,in:t0*60+900,out:end});
@@ -147,9 +150,9 @@ function render(){
  $("bal").textContent=f(bal)+" USD";$("net").innerHTML=sg(net);$("npos").textContent=data.open.length;
  $("asof").textContent="TradingView · ดึงเมื่อ "+when(data.asof);
  $("period").innerHTML=`${when(first).split(" ").slice(0,2).join(" ")} – ${when(data.asof).split(" ").slice(0,2).join(" ")} = <b>${days} วัน</b>`;
- $("tiles").innerHTML=[["ทุนเริ่มต้น","10,000","USD"],["ยอดเงินตอนนี้",f(bal),"ไม้ที่ปิดแล้ว"],["กำไรสุทธิ",sg(net),(net>=0?"+":"")+f(net/START*100,1)+"%"],["จำนวนไม้",f(n),`ชนะ ${w} · แพ้ ${l} · เสมอ ${b}`],["อัตราชนะ",f(w/n*100)+"%",`แพ้ติดกันมากสุด ${mstreak} ไม้`],["ย่อลึกสุด (Balance)",f(dd),f(ddp,1)+"% จากจุดสูงสุด"],["วิ่งกำไรต่อเนื่องสูงสุด",sg(up),"จากจุดต่ำไปจุดสูง"]]
+ $("tiles").innerHTML=[["ทุนเริ่มต้น","10,000","USD"],["ยอดเงินตอนนี้",f(bal),"ไม้ที่ปิดแล้ว"],["กำไรสุทธิ",sg(net),(net>=0?"+":"")+f(net/START*100,1)+"%"],["จำนวนไม้",f(n),`ชนะ ${w} · แพ้ ${l} · เสมอ ${b}`],["อัตราชนะ",f(w/n*100)+"%",`แพ้ติดกันมากสุด ${mstreak} ไม้`],["ย่อลึกสุด (Balance)",f(ddp,1)+"%",`ลึกสุดเป็นเงิน ${f(dd)} USD`],["วิ่งกำไรต่อเนื่องสูงสุด",sg(up),"จากจุดต่ำไปจุดสูง"]]
   .map(x=>`<div class="card stat"><span>${x[0]}</span><b>${x[1]}</b><span>${x[2]}</span></div>`).join("");
- $("mon").innerHTML=Object.entries(M).map(([k,m])=>`<tr><td>${mname(k)}</td><td>${m.n}</td><td>${m.w}</td><td>${m.l}</td><td>${m.b}</td><td>${sg(m.net)}</td><td>${sg(m.end-START)}</td><td>${f(m.dd)}</td></tr>`).join("");
+ $("mon").innerHTML=Object.entries(M).map(([k,m])=>`<tr><td>${mname(k)}</td><td>${m.n}</td><td>${m.w}</td><td>${m.l}</td><td>${m.b}</td><td>${sg(m.net)}</td><td>${sg(m.end-START)}</td><td>${f(m.dd)} (${f(m.ddp,1)}%)</td></tr>`).join("");
  $("bysys").innerHTML=SYS.map((name,i)=>{const x=S[i+1]||{n:0,w:0,l:0,b:0,net:0};return `<tr><td>${name}</td><td>${x.n}</td><td>${x.w}</td><td>${x.l}</td><td>${x.b}</td><td>${sg(x.net)}</td></tr>`}).join("");
  // เปิดอยู่: [t0,ระบบ,ทาง,ขั้น,เข้า,SL แรก,SL ตอนนี้,TP1,TP2,TP3]
  const tp=(v,en)=>Math.abs(v-en)<0.005?"-":v.toFixed(2);
@@ -168,9 +171,9 @@ $("more").onclick=()=>{shown+=100;history_()};
 function equity(){
  if(curve.length<2)return;
  const c=$("eqc"),w=c.clientWidth,h=c.clientHeight,r=devicePixelRatio||1;c.width=w*r;c.height=h*r;const g=c.getContext("2d");g.scale(r,r);
- const lo=Math.floor(Math.min(...curve)/5000)*5000,hi=Math.ceil(Math.max(...curve)/5000)*5000,X=i=>50+i*(w-56)/(curve.length-1),Y=v=>10+(hi-v)*(h-20)/(hi-lo||1);
+ const mn=Math.min(...curve),mx=Math.max(...curve),gs=(u=>[1,2,5,10].map(k=>k*u).find(v=>v>=(mx-mn)/5))(10**Math.floor(Math.log10((mx-mn)/5||1))),lo=Math.floor(mn/gs)*gs,hi=Math.ceil(mx/gs)*gs,X0=70,X=i=>X0+i*(w-X0-6)/(curve.length-1),Y=v=>10+(hi-v)*(h-20)/(hi-lo||1);
  g.font="11px sans-serif";g.strokeStyle="#223047";g.fillStyle="#8ea0b8";
- for(let v=lo;v<=hi;v+=5000){g.beginPath();g.moveTo(50,Y(v));g.lineTo(w,Y(v));g.stroke();g.fillText(f(v),2,Y(v)+4)}
+ for(let v=lo;v<=hi;v+=gs){g.beginPath();g.moveTo(X0,Y(v));g.lineTo(w,Y(v));g.stroke();g.fillText(f(v),2,Y(v)+4)}
  g.strokeStyle="#19c39c";g.lineWidth=2;g.beginPath();curve.forEach((v,i)=>i?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v)));g.stroke();
 }
 
