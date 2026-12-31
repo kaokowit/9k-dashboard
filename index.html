@@ -102,9 +102,14 @@ select{background:#121a26;color:inherit;border:1px solid var(--line);border-radi
 .stat b span{display:inline;font-size:inherit}.stat b span.pos{color:var(--buy)}.stat b span.neg{color:var(--sell)}
 @media(min-width:761px){.day{aspect-ratio:auto;height:92px}}
 @media(max-width:600px){header .top .kv{display:none}.top{padding:8px 0}.day b{font-size:10px;letter-spacing:-.3px}}
+#room .big{font-size:clamp(28px,6vw,42px)}
+.seat{padding:12px 14px;border-left:3px solid var(--line)}.seat.g{border-left-color:var(--buy)}.seat.r{border-left-color:var(--sell)}.seat.y{border-left-color:var(--gold)}
+.seat p{margin:6px 0 0;font-size:14px}
+.pill.y{background:#f7bd4522;color:var(--gold)}
+.link{cursor:pointer;width:100%;text-align:left;color:inherit;background:linear-gradient(180deg,#131c2c,var(--card2));border:1px solid var(--line);font-weight:400}
 nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 @media(max-width:860px){nav{flex-wrap:wrap}nav button{padding:6px 11px;font-size:13px}}
-@media(max-width:600px){#livebox td,#livebox th{padding:6px 4px;font-size:12px;white-space:normal}}
+@media(max-width:600px){#livebox td,#livebox th,#v-room td,#v-room th,#dayinfo td,#dayinfo th{padding:6px 4px;font-size:12px;white-space:normal}}
 </style>
 </head>
 <body>
@@ -116,7 +121,7 @@ nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
   <span class="kv">ไม้เปิดอยู่ <b id="npos">—</b></span>
   <span class="kv" id="asof">ข้อมูลจาก TradingView</span>
  </div>
- <nav id="tabs"><button data-v="home" class="on">📊 ภาพรวม</button><button data-v="charts">🕯️ กราฟสัญญาณ</button><button data-v="ta">📐 แนวรับต้าน + ข่าว</button><button data-v="cal">📅 ปฏิทินกำไร</button><button data-v="ana">🔍 วิเคราะห์</button><button data-v="log">🧾 ประวัติเทรด</button><button data-v="cfg">⚙️ ตั้งค่า</button></nav>
+ <nav id="tabs"><button data-v="home" class="on">📊 ภาพรวม</button><button data-v="charts">🕯️ กราฟสัญญาณ</button><button data-v="room">🪑 ห้องประชุม</button><button data-v="ta">📐 แนวรับต้าน + ข่าว</button><button data-v="cal">📅 ปฏิทินกำไร</button><button data-v="ana">🔍 วิเคราะห์</button><button data-v="log">🧾 ประวัติเทรด</button><button data-v="cfg">⚙️ ตั้งค่า</button></nav>
 </div></header>
 
 <main class="wrap">
@@ -132,6 +137,7 @@ nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 
 <div class="view on" id="v-home">
 <div class="hero"><div class="card heroc" id="hero"></div><div class="card donut" id="donut"></div></div>
+<button class="card pad link" id="roomhome" style="margin-top:14px"></button>
 <div class="card pad" id="livebox" style="margin-top:14px"></div>
 <div class="tradingview-widget-container" style="margin-top:14px"><div class="tradingview-widget-container__widget"></div>
 <script src="https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js" async>{"symbol":"OANDA:XAUUSD","width":"100%","colorTheme":"dark","isTransparent":true,"locale":"th_TH"}</script></div>
@@ -150,6 +156,21 @@ nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 <div id="chgrid"></div>
 </div>
 
+<div class="view" id="v-room">
+<h2>ห้องประชุม 9K <span class="kv" id="rmasof"></span></h2>
+<div class="card heroc" id="room"></div>
+<h2>เสียงของแต่ละระบบ</h2><div class="opens" id="seats"></div>
+<h2>ข้อมูลประกอบ <span class="kv">ไม่นับเป็นคะแนน</span></h2><div class="opens" id="adv"></div>
+<h2>ถ้าเชื่อที่ประชุม ผลจะเป็นยังไง</h2>
+<div class="card pad" id="rmsum" style="margin-bottom:10px"></div>
+<div class="card scroll"><table><thead><tr><th>มติ</th><th>ไม้</th><th>ชนะ</th><th>แพ้</th><th>เสมอทุน</th><th>อัตราชนะ</th><th>คาดหวังต่อไม้</th><th>สุทธิ</th><th>ย่อลึกสุด</th><th>วิ่งกำไรสูงสุด</th></tr></thead><tbody id="rmtb"></tbody></table></div>
+<p class="kv" id="rmnote"></p>
+<h2>บันทึกการประชุม <span class="kv" id="rmcount"></span></h2>
+<div class="seg" id="rmflt" style="margin-bottom:10px"><button data-f="" class="on">ทุกมติ</button><button data-f="go">ลุย</button><button data-f="wait">รอ</button><button data-f="skip">ข้าม</button></div>
+<div class="card scroll"><table><thead><tr><th>เวลา</th><th>ระบบที่เสนอ</th><th>ทาง</th><th>เสียง BUY : SELL</th><th>มติ</th><th>ผลที่เกิดจริง</th></tr></thead><tbody id="rmlog"></tbody></table></div>
+<p><button id="rmmore">ดูเพิ่ม</button></p>
+</div>
+
 <div class="view" id="v-ta">
 <h2>วิเคราะห์ทองเช้านี้ <span class="kv" id="taasof"></span></h2>
 <div class="stats" id="tatop"></div>
@@ -162,8 +183,9 @@ nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 
 <div class="view" id="v-cal">
 <h2>ปฏิทินกำไรรายวัน</h2>
-<div class="card pad"><div class="row" style="margin-bottom:10px"><div class="seg"><button id="mprev">‹ ก่อนหน้า</button><button id="mnext">ถัดไป ›</button></div><b id="mtitle"></b><span id="msum"></span></div><div class="cal" id="cal"></div><div id="dayinfo" class="kv" style="margin-top:10px">แตะวันที่เพื่อดูรายการไม้ (นับตามวันที่ปิดไม้ เวลาไทย)</div></div>
-<h2>ผลรายเดือน</h2>
+<div class="seg" id="calsrc" style="margin-bottom:10px"><button data-s="all" class="on">ทั้งหมด (รวมย้อนหลัง)</button><button data-s="live">ผลจริงหลังเชื่อมเว็บ</button></div>
+<div class="card pad"><div class="row" style="margin-bottom:10px"><div class="seg"><button id="mprev">‹ ก่อนหน้า</button><button id="mnext">ถัดไป ›</button></div><b id="mtitle"></b><span id="msum"></span></div><div class="kv" id="mstat" style="margin-bottom:10px"></div><div class="cal" id="cal"></div><div id="dayinfo" class="kv" style="margin-top:10px">แตะวันที่เพื่อดูรายการไม้ (นับตามวันที่ปิดไม้ เวลาไทย)</div></div>
+<h2>ผลรายเดือน <span class="kv">ทั้งหมด รวมย้อนหลัง</span></h2>
 <div class="card scroll"><table><thead><tr><th>เดือน</th><th>ไม้</th><th>ชนะ</th><th>แพ้</th><th>เสมอทุน</th><th>กำไรเดือน</th><th>กำไรสะสม</th><th>ย่อลึกสุดในเดือน</th></tr></thead><tbody id="mon"></tbody></table></div>
 </div>
 
@@ -239,8 +261,8 @@ function render(){
  $("bysys").innerHTML=SYS.map((name,i)=>{const x=S[i+1]||{n:0,w:0,l:0,b:0,net:0,r:0};return `<tr><td>${name}</td><td>${x.n}</td><td>${x.w}</td><td>${x.l}</td><td>${x.b}</td><td>${x.n?f(x.w/x.n*100):0}%</td><td>${x.r>0?"+":""}${f(x.r,1)}</td><td>${sg(x.net)}</td></tr>`}).join("");
  // เปิดอยู่: [t0,ระบบ,ทาง,ขั้น,เข้า,SL แรก,SL ตอนนี้,TP1,TP2,TP3]
  $("opens").innerHTML=data.open.map(([t0,e,d,st,en,,now,a,c,g])=>`<div class="card op"><div class="row"><b>${SYS[e-1]}</b>${side(d)}</div><span class="kv">เข้า ${when(t0*60+900)}</span><div>จุดเข้า <b style="color:var(--gold)">${en.toFixed(2)}</b></div><div>จุดคัดตอนนี้ <b class="neg">${now.toFixed(2)}</b></div><div class="steps">${[1,2,3].map(k=>`<i class="${st>=k?"on":""}"></i>`).join("")}</div><span class="kv">${st?"ถึง TP"+st+" แล้ว":"ยังไม่ถึง TP1"}</span></div>`).join("")||`<div class="kv">ไม่มีไม้เปิด</div>`;
- if(!month||!M[month])month=Object.keys(M).sort().pop();
- liveBox();history_();draw();equity();calendar();analysis();taRender();
+ if(!month||(calsrc=="all"&&!M[month]))month=Object.keys(M).sort().pop();
+ meetings();liveBox();history_();draw();equity();calendar();analysis();taRender();room();
 }
 // ผลจริง: เฉพาะไม้ที่เปิดหลังเชื่อมเว็บ (30 ธ.ค. 2026 แท่ง 18:00) นับพอร์ตแยกจาก START
 const LIVE=1798628400;
@@ -285,26 +307,104 @@ $("csv").onclick=()=>{const t=s=>new Date((s+25200)*1000).toISOString().slice(0,
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.join(",")).join("\n")],{type:"text/csv"}));a.download="9k-trades.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 
 const dkey=s=>new Date((s+25200)*1000).toISOString().slice(0,10);
+let calsrc="all";
+// บัญชีไม้เรียงตามเวลาปิด คิดทบต้นแบบเดียวกับพอร์ตหลัก เริ่ม START
+function ledger(list){
+ let bal=START;const done=[],o=[];
+ for(const [t0,t1,e,d,,en,sl,ex,r] of list){
+  let base=START;for(let i=done.length-1;i>=0;i--)if(done[i][0]<=t0){base=done[i][1];break}
+  const v=r*base*RISK;bal+=v;done.push([t1,bal]);o.push({t0,e,d,en,sl,ex,r,v,c:cls(r),bal,in:t0*60+900,out:t1*60+900});
+ }
+ return o;
+}
+const calList=()=>ledger(calsrc=="live"?data.trades.filter(t=>t[0]*60>=LIVE):data.trades);
 function calendar(){
- if(!hist.length)return;
- const D={};for(const h of hist){const k=dkey(h.out),x=D[k]||(D[k]={v:0,n:0,w:0,l:0,list:[]});x.v+=h.v;x.n++;if(h.c=="w")x.w++;if(h.c=="l")x.l++;x.list.push(h)}
+ if(!data)return;
+ const all=calList(),D={};
+ for(const h of all){const k=dkey(h.out),x=D[k]||(D[k]={v:0,n:0,w:0,l:0,b:0,list:[]});x.v+=h.v;x.n++;x[h.c]++;x.cum=h.bal-START;x.list.push(h)}
  const [Y,Mo]=month.split("-").map(Number),first=new Date(Date.UTC(Y,Mo-1,1)).getUTCDay(),len=new Date(Date.UTC(Y,Mo,0)).getUTCDate();
- const keys=Object.keys(D).filter(k=>k.startsWith(month)),mx=Math.max(1,...keys.map(k=>Math.abs(D[k].v)));
+ const keys=Object.keys(D).filter(k=>k.startsWith(month)).sort(),mx=Math.max(1,...keys.map(k=>Math.abs(D[k].v)));
  let h=["อา","จ","อ","พ","พฤ","ศ","ส"].map(x=>`<div class="h">${x}</div>`).join("")+"<div></div>".repeat(first);
  const short=v=>(v>0?"+":"")+(Math.abs(v)>=1e6?(v/1e6).toFixed(1)+"M":Math.abs(v)>=10000?Math.round(v/1000)+"k":Math.abs(v)>=1000?(v/1000).toFixed(1)+"k":Math.round(v));
  for(let d=1;d<=len;d++){const k=month+"-"+String(d).padStart(2,"0"),x=D[k];
   const bg=x?`background:rgba(${x.v>=0?"31,209,165":"255,100,115"},${(.14+.5*Math.abs(x.v)/mx).toFixed(2)})`:"";
-  h+=`<div class="day ${x?"t":""} ${daysel==k?"sel":""}" data-k="${k}" style="${bg}"><span>${d}</span>${x?`<b>${short(x.v)}</b><small>${x.n} ไม้</small>`:"<b></b><small></small>"}</div>`}
+  h+=`<div class="day ${x?"t":""} ${daysel==k?"sel":""}" data-k="${k}" style="${bg}"><span>${d}</span>${x?`<b>${short(x.v)}</b><small>ได้ ${x.w} เสีย ${x.l}</small>`:"<b></b><small></small>"}</div>`}
  $("cal").innerHTML=h;
  $("mtitle").textContent=mname(month);
- const sum=keys.reduce((a,k)=>a+D[k].v,0),gd=keys.filter(k=>D[k].v>0).length;
+ const inM=all.filter(t=>dkey(t.out).startsWith(month)),sum=inM.reduce((a,t)=>a+t.v,0),gd=keys.filter(k=>D[k].v>0).length;
  $("msum").innerHTML=`สุทธิ ${sg(sum)} · วันบวก ${gd} · วันลบ ${keys.length-gd}`;
+ if(inM.length){
+  let pk=inM[0].bal-inM[0].v,low=pk,dd=0,up=0;for(const t of inM){pk=Math.max(pk,t.bal);low=Math.min(low,t.bal);dd=Math.max(dd,(pk-t.bal)/pk*100);up=Math.max(up,t.bal-low)}
+  const q=c=>inM.filter(t=>t.c==c).length;
+  $("mstat").innerHTML=`${inM.length} ไม้ · ชนะ ${q("w")} · แพ้ ${q("l")} · เสมอทุน ${q("b")} · กำไรสะสมสิ้นเดือน ${sg(inM.at(-1).bal-START)} · ย่อลึกสุดในเดือน ${f(dd,1)}% · วิ่งกำไรต่อเนื่องสูงสุด ${f(up)}`;
+ }else $("mstat").textContent="เดือนนี้ยังไม่มีไม้ที่ปิด";
  const x=D[daysel];
- $("dayinfo").innerHTML=x&&daysel.startsWith(month)?`<b>${+daysel.slice(8)} ${mname(month)}</b> — ${x.n} ไม้ · ชนะ ${x.w} · แพ้ ${x.l} · สุทธิ ${sg(x.v)}<br>`+x.list.map(t=>`${SYS[t.e-1]} ${t.d>0?"BUY":"SELL"} ${sg(t.v)}`).join(" · "):"แตะวันที่เพื่อดูรายการไม้ (นับตามวันที่ปิดไม้ เวลาไทย)";
+ $("dayinfo").innerHTML=x&&daysel.startsWith(month)?`<b style="color:var(--ink)">${+daysel.slice(8)} ${mname(month)}</b> — ${x.n} ไม้ · ชนะ ${x.w} · แพ้ ${x.l} · เสมอทุน ${x.b} · สุทธิ ${sg(x.v)} · กำไรสะสมถึงวันนี้ ${sg(x.cum)}<div class="scroll" style="margin-top:8px"><table><thead><tr><th>ระบบ</th><th>ทาง</th><th>เวลาเข้า</th><th>จุดเข้า</th><th>ออกที่</th><th>มติที่ประชุม</th><th>กำไร/ขาดทุน</th></tr></thead><tbody>${x.list.map(t=>`<tr><td>${SYS[t.e-1]}</td><td>${side(t.d)}</td><td>${when(t.in)}</td><td>${t.en.toFixed(2)}</td><td>${t.ex.toFixed(2)}</td><td>${vpill((MEET.get(t.t0+"-"+t.e)||{}).v)}</td><td>${sg(t.v)}</td></tr>`).join("")}</tbody></table></div>`:"แตะวันที่เพื่อดูรายการไม้ (นับตามวันที่ปิดไม้ เวลาไทย)";
 }
 $("cal").onclick=e=>{const c=e.target.closest(".day.t");if(c){daysel=c.dataset.k;calendar()}};
-const step=k=>{const m=[...new Set(hist.map(h=>dkey(h.out).slice(0,7)))].sort(),i=m.indexOf(month)+k;if(m[i]){month=m[i];calendar()}};
-$("mprev").onclick=()=>step(-1);$("mnext").onclick=()=>step(1);
+$("calsrc").onclick=e=>{const b=e.target.closest("button");if(!b||!data)return;calsrc=b.dataset.s;on("calsrc",b);daysel="";month=Object.keys(Object.fromEntries(calList().map(t=>[dkey(t.out).slice(0,7),1]))).sort().pop()||dkey(data.asof).slice(0,7);calendar()};
+
+// ===== ห้องประชุม 9K =====
+// 1 ระบบ = 1 เสียง ตามไม้ที่ระบบนั้นถืออยู่ ใช้เฉพาะสิ่งที่รู้ ณ เวลานั้น
+// ห่างกัน 2 เสียงขึ้นไป = ลุยตามฝั่งมาก · มีทั้งสองฝั่งแต่ห่างไม่ถึง 2 = ข้าม · นอกนั้น = รอ
+let MEET=new Map(),rmf="",rmshown=20,newsNow=null;
+const vote=(b,s)=>Math.abs(b-s)>=2?(b>s?1:-1):b&&s?0:2;
+const forDir=(b,s,d)=>{const v=vote(b+(d>0),s+(d<0));return v==2?"wait":v==d?"go":"skip"};
+const VN={go:["ลุย","b"],wait:["รอ","y"],skip:["ข้าม","n"]};
+const vpill=v=>VN[v]?`<span class="pill ${VN[v][1]}">${VN[v][0]}</span>`:"—";
+function meetings(){
+ const all=[...data.trades.map(t=>({t0:t[0],t1:t[1],e:t[2],d:t[3],r:t[8],raw:t})),...data.open.map(o=>({t0:o[0],t1:Infinity,e:o[1],d:o[2],r:null}))];
+ MEET=new Map();
+ for(const t of all){
+  const by={};for(const o of all)if(o.e!=t.e&&o.t0<=t.t0&&o.t1>t.t0)by[o.e]=o.d;
+  const x=Object.values(by),b=x.filter(d=>d>0).length,s=x.length-b;
+  MEET.set(t.t0+"-"+t.e,{...t,B:b+(t.d>0),S:s+(t.d<0),v:forDir(b,s,t.d)});
+ }
+}
+const avgR=l=>l.length?l.reduce((a,t)=>a+t[8],0)/l.length:0;
+function room(){
+ const O=data.open,b=O.filter(o=>o[2]>0).length,s=O.length-b,v=vote(b,s),px=TA?taData().at(-1)[4]:null;
+ const head=v==2?["รอ","var(--gold)",O.length?"มีเสียงเดียว ยังไม่มีระบบอื่นมายืนยัน":"ยังไม่มีระบบไหนถือไม้"]:v==0?["ข้าม","var(--mut)","เสียงขัดกัน สองฝั่งห่างกันไม่ถึง 2 เสียง"]:["ลุยทาง "+(v>0?"BUY":"SELL"),v>0?"var(--buy)":"var(--sell)","เสียงไปทางเดียวกันชัด ห่างกันอย่างน้อย 2 เสียง"];
+ $("rmasof").textContent="ข้อมูลถึง "+when(data.asof);
+ const cnt=`BUY <b class="pos">${b}</b> · SELL <b class="neg">${s}</b> · รอ <b>${SYS.length-O.length}</b>`;
+ $("room").innerHTML=`<div class="kv">มติตอนนี้</div><div class="big" style="color:${head[1]}">${head[0]}</div><div>${cnt}</div><div style="margin-top:4px">${head[2]}</div><div style="margin-top:12px">ถ้ามีสัญญาณใหม่: ${side(1)} → ${vpill(forDir(b,s,1))} &nbsp; ${side(-1)} → ${vpill(forDir(b,s,-1))}</div><div class="kv" style="margin-top:10px">มตินับจากไม้ที่ถืออยู่แล้ว ไม่ได้บอกให้เปิดไม้ตอนนี้ และไม่ได้ไปกั้นออเดอร์ของระบบ</div>`;
+ $("roomhome").innerHTML=`🪑 <b>ห้องประชุม 9K:</b> <b style="color:${head[1]}">${head[0]}</b> · ${cnt} <span class="kv">แตะเพื่อดูเหตุผล</span>`;
+ $("seats").innerHTML=SYS.map((n,i)=>{
+  const o=O.find(o=>o[1]==i+1);let why,c="",p=`<span class="pill n">รอ</span>`;
+  if(o){const[t0,,d,hit,en,sl,now,t1,t2,t3]=o,g=px==null?null:(px-en)*d,next=[t1,t2,t3][hit];
+   c=d>0?"g":"r";p=side(d);
+   why=`เข้า ${when(t0*60+900)} ที่ ${en.toFixed(2)}${g==null?"":` ตอนนี้${g>=0?"ได้":"เสีย"} ${Math.abs(g).toFixed(2)} ดอลลาร์`} · ${hit?`ถึง TP${hit} แล้ว`:"ยังไม่ถึง TP1"}${next?` เป้าถัดไป ${next.toFixed(2)}`:""} · จุดคัด ${now.toFixed(2)}`;
+  }else{const h=hist.find(h=>h.e==i+1);why="ยังไม่มีจังหวะตามกติกา"+(h?` · ไม้ล่าสุด ${h.d>0?"BUY":"SELL"} ${h.c=="w"?"ชนะ":h.c=="l"?"แพ้":"เสมอทุน"} ปิด ${when(h.out)}`:"")}
+  return `<div class="card seat ${c}"><div class="row"><b>${n}</b>${p}</div><p>${why}</p></div>`}).join("");
+ const ad=[];
+ if(TA){
+  const{t1,t4,res,sup}=TA,bars=taData(),rg=l=>l.reduce((a,x)=>a+x[2]-x[3],0)/Math.max(1,l.length),k=rg(bars.slice(-8))/rg(bars.slice(-240));
+  ad.push([t4.c,"โครงสร้างราคา",`4 ชั่วโมง: ${t4.t} · 1 ชั่วโมง: ${t1.t}`]);
+  const u=res.find(l=>l.p>px),d=sup.find(l=>l.p<px);
+  ad.push(["y","แนวราคา",`ราคา ${px.toFixed(2)} · ${u?`แนวต้านใกล้สุด ${u.p.toFixed(2)} (ห่าง ${(u.p-px).toFixed(2)})`:"ไม่พบแนวต้านด้านบน"} · ${d?`แนวรับใกล้สุด ${d.p.toFixed(2)} (ห่าง ${(px-d.p).toFixed(2)})`:"ไม่พบแนวรับด้านล่าง"}`]);
+  ad.push([k>1.5?"r":k<.7?"g":"y","ความเสี่ยง",`8 ชั่วโมงล่าสุดแกว่ง${k>1.5?"แรงกว่าปกติ":k<.7?"แคบกว่าปกติ":"ใกล้เคียงปกติ"} (${f(k,1)} เท่าของค่าเฉลี่ย)`]);
+ }
+ if(newsNow)ad.push(["y","ข่าว "+esc(newsNow.date||""),esc(newsNow.watch||newsNow.summary)]);
+ $("adv").innerHTML=ad.map(a=>`<div class="card seat ${a[0]}"><b>${a[1]}</b><p>${a[2]}</p></div>`).join("");
+ const G={go:[],wait:[],skip:[]};for(const t of data.trades){const m=MEET.get(t[0]+"-"+t[2]);if(m)G[m.v].push(t)}
+ const tr=(n,l)=>{const x=stats(l),e=avgR(l);return `<tr><td>${n}</td><td>${x.n}</td><td>${x.w}</td><td>${x.l}</td><td>${x.b}</td><td>${x.n?f(x.w/x.n*100):0}%</td><td>${e>0?"+":""}${f(e,2)} เท่า</td><td>${sg(x.bal-START)}</td><td>${f(x.dd,1)}%</td><td>${f(x.up)}</td></tr>`};
+ $("rmtb").innerHTML=tr("เทรดทุกสัญญาณ (ระบบตอนนี้)",data.trades)+tr(vpill("go"),G.go)+tr(vpill("wait"),G.wait)+tr(vpill("skip"),G.skip);
+ const go=avgR(G.go),sk=avgR(G.skip),tot=G.skip.reduce((a,t)=>a+t[8],0);
+ $("rmsum").innerHTML=!G.skip.length?"ยังไม่มีครั้งที่ข้าม":`<b>${tot>0?"ยังไม่ควรใช้มติไปกั้นออเดอร์":"การข้ามช่วยกันขาดทุนได้ในข้อมูลชุดนี้"}</b><div>${G.skip.length} ไม้ที่ที่ประชุมให้ข้าม ${tot>0?"รวมแล้วกลับได้กำไร":"รวมแล้วขาดทุน"} เฉลี่ยไม้ละ ${sk>0?"+":""}${f(sk,2)} เท่าของความเสี่ยง ส่วนไม้ที่ให้ลุยได้ ${go>0?"+":""}${f(go,2)} เท่า</div>`;
+ $("rmnote").textContent=`ทดสอบ ${Math.round((data.asof-data.trades[0][0]*60)/86400)} วัน เป็นผลย้อนหลังเกือบทั้งหมด · แต่ละแถวคิดเหมือนพอร์ตแยก เริ่ม 10,000 เสี่ยง 3% ต่อไม้ ทบต้น จึงบวกกันไม่ได้ · ตารางเปลี่ยนเองเมื่อมีไม้ใหม่`;
+ roomLog();
+}
+function roomLog(){
+ const all=[...MEET.values()],n=k=>all.filter(m=>m.v==k).length,list=all.filter(m=>!rmf||m.v==rmf).sort((a,b)=>b.t0-a.t0);
+ $("rmcount").textContent=`ลุย ${n("go")} · รอ ${n("wait")} · ข้าม ${n("skip")} · ใหม่สุดอยู่บน`;
+ $("rmlog").innerHTML=list.slice(0,rmshown).map(m=>`<tr><td>${when(m.t0*60+900)}</td><td>${SYS[m.e-1]}</td><td>${side(m.d)}</td><td>${m.B} : ${m.S}</td><td>${vpill(m.v)}</td><td>${m.r==null?"ยังถืออยู่":`<span class="${m.r>0?"pos":"neg"}">${cls(m.r)=="w"?"ชนะ":cls(m.r)=="l"?"แพ้":"เสมอทุน"} ${m.r>0?"+":""}${f(m.r,2)} เท่า</span>`}</td></tr>`).join("");
+ $("rmmore").style.display=rmshown<list.length?"":"none";
+}
+$("rmflt").onclick=e=>{const b=e.target.closest("button");if(!b)return;rmf=b.dataset.f;rmshown=20;on("rmflt",b);roomLog()};
+$("rmmore").onclick=()=>{rmshown+=50;roomLog()};
+$("roomhome").onclick=()=>document.querySelector('#tabs [data-v="room"]').click();
+const step=k=>{const m=[...new Set(calList().map(h=>dkey(h.out).slice(0,7)))].sort(),i=m.indexOf(month)+k;if(m[i]){month=m[i];calendar()}};
+$("mprev").onclick=()=>data&&step(-1);$("mnext").onclick=()=>data&&step(1);
 
 function hbars(el,rows,fmt){
  const mx=Math.max(1e-9,...rows.map(r=>Math.abs(r[1])));
@@ -464,7 +564,7 @@ function taDraw(){
 }
 const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 async function loadNews(){
- try{const r=await fetch("news.json?t="+Math.floor(Date.now()/600000),{cache:"no-store"});if(!r.ok)throw 0;const n=await r.json();
+ try{const r=await fetch("news.json?t="+Math.floor(Date.now()/600000),{cache:"no-store"});if(!r.ok)throw 0;const n=await r.json();newsNow=n;if(data)room();
   const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Bangkok"});
   $("nwdate").textContent="อัปเดต "+n.date+(n.date!=today?" (ยังไม่มีของวันนี้)":"");
   $("news").innerHTML=(n.summary?`<p style="margin-top:0"><b>${esc(n.summary)}</b></p>`:"")+(n.items||[]).map(i=>`<p style="margin:0 0 10px"><b>${esc(i.title)}</b><br>${esc(i.text)}${/^https:\/\//.test(i.url||"")?` <a style="color:var(--gold)" target="_blank" rel="noopener" href="${esc(i.url)}">อ่านต่อ: ${esc(i.source)}</a>`:""}</p>`).join("")+(n.watch?`<p class="kv" style="margin-bottom:0">ต้องระวัง: ${esc(n.watch)}</p>`:"");
