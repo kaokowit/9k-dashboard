@@ -116,7 +116,7 @@ nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
   <span class="kv">ไม้เปิดอยู่ <b id="npos">—</b></span>
   <span class="kv" id="asof">ข้อมูลจาก TradingView</span>
  </div>
- <nav id="tabs"><button data-v="home" class="on">📊 ภาพรวม</button><button data-v="charts">🕯️ กราฟสัญญาณ</button><button data-v="cal">📅 ปฏิทินกำไร</button><button data-v="ana">🔍 วิเคราะห์</button><button data-v="log">🧾 ประวัติเทรด</button><button data-v="cfg">⚙️ ตั้งค่า</button></nav>
+ <nav id="tabs"><button data-v="home" class="on">📊 ภาพรวม</button><button data-v="charts">🕯️ กราฟสัญญาณ</button><button data-v="ta">📐 แนวรับต้าน + ข่าว</button><button data-v="cal">📅 ปฏิทินกำไร</button><button data-v="ana">🔍 วิเคราะห์</button><button data-v="log">🧾 ประวัติเทรด</button><button data-v="cfg">⚙️ ตั้งค่า</button></nav>
 </div></header>
 
 <main class="wrap">
@@ -148,6 +148,16 @@ nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 <p style="margin:0 0 10px;font-size:14px">กราฟละ 1 ระบบ แสดงกรอบเฉพาะระบบที่<b>มีออเดอร์ค้างอยู่</b> ระบบที่ไม่มีจะขึ้นว่า (รอสัญญาณ) · <span style="color:#f7a600">● เส้นส้ม = จุดเข้า</span> · <span style="color:#ef5350">เส้นแดง = จุดคัด (SL)</span> · <span style="color:#26a69a">เส้นเขียว = จุดเก็บ (TP1–TP3)</span></p>
 <div class="seg" id="flt" style="margin-bottom:10px"><button data-f="all" class="on">ทั้งหมด</button><button data-f="open">มีออเดอร์</button><button data-f="wait">รอสัญญาณ</button></div>
 <div id="chgrid"></div>
+</div>
+
+<div class="view" id="v-ta">
+<h2>วิเคราะห์ทองเช้านี้ <span class="kv" id="taasof"></span></h2>
+<div class="stats" id="tatop"></div>
+<div class="card pad" style="margin-top:12px"><canvas id="tac" class="chart" style="height:360px"></canvas><div class="kv">กราฟ 1 ชั่วโมง · เส้นแดง = แนวต้าน · เส้นเขียว = แนวรับ · แถบแดง = ซัพพลาย (โซนแรงขาย) · แถบเขียว = ดีมานด์ (โซนแรงซื้อ) · เส้นส้ม = ราคาล่าสุด</div></div>
+<div class="two" style="margin-top:12px"><div class="card scroll"><table><thead><tr><th>ด้านบนราคา</th><th>ช่วงราคา</th><th>ห่าง (ดอลลาร์)</th></tr></thead><tbody id="taup"></tbody></table></div><div class="card scroll"><table><thead><tr><th>ด้านล่างราคา</th><th>ช่วงราคา</th><th>ห่าง (ดอลลาร์)</th></tr></thead><tbody id="tadn"></tbody></table></div></div>
+<p class="kv">คำนวณอัตโนมัติจากแท่งราคา TradingView ถึง 07:00 น. ของวันนี้ เป็นการประเมินจากราคาที่ผ่านมา ไม่ใช่คำแนะนำซื้อขาย</p>
+<h2>ข่าวที่ต้องรู้ <span class="kv" id="nwdate"></span></h2>
+<div class="card pad" id="news">กำลังโหลดข่าว…</div>
 </div>
 
 <div class="view" id="v-cal">
@@ -230,7 +240,7 @@ function render(){
  // เปิดอยู่: [t0,ระบบ,ทาง,ขั้น,เข้า,SL แรก,SL ตอนนี้,TP1,TP2,TP3]
  $("opens").innerHTML=data.open.map(([t0,e,d,st,en,,now,a,c,g])=>`<div class="card op"><div class="row"><b>${SYS[e-1]}</b>${side(d)}</div><span class="kv">เข้า ${when(t0*60+900)}</span><div>จุดเข้า <b style="color:var(--gold)">${en.toFixed(2)}</b></div><div>จุดคัดตอนนี้ <b class="neg">${now.toFixed(2)}</b></div><div class="steps">${[1,2,3].map(k=>`<i class="${st>=k?"on":""}"></i>`).join("")}</div><span class="kv">${st?"ถึง TP"+st+" แล้ว":"ยังไม่ถึง TP1"}</span></div>`).join("")||`<div class="kv">ไม่มีไม้เปิด</div>`;
  if(!month||!M[month])month=Object.keys(M).sort().pop();
- liveBox();history_();draw();equity();calendar();analysis();
+ liveBox();history_();draw();equity();calendar();analysis();taRender();
 }
 // ผลจริง: เฉพาะไม้ที่เปิดหลังเชื่อมเว็บ (30 ธ.ค. 2026 แท่ง 18:00) นับพอร์ตแยกจาก START
 const LIVE=1798628400;
@@ -382,10 +392,89 @@ function draw(){
  });
 }
 
+// ===== วิเคราะห์เช้า: แนวโน้ม แนวรับต้าน ดีมานด์ซัพพลาย (กราฟ 1 ชั่วโมง) =====
+let TA=null;
+const cut7=sec=>Math.floor(sec/86400)*86400; // 07:00 ไทย = 00:00 UTC
+function resample(b,sec){const o=[];for(const x of b){const k=Math.floor(x[0]/sec)*sec,p=o[o.length-1];if(p&&p[0]==k){p[2]=Math.max(p[2],x[2]);p[3]=Math.min(p[3],x[3]);p[4]=x[4]}else o.push([k,x[1],x[2],x[3],x[4]])}return o}
+function pivots(b,n){const hi=[],lo=[];for(let i=n;i<b.length-n;i++){let h=true,l=true;for(let j=i-n;j<=i+n;j++){if(j==i)continue;if(b[j][2]>b[i][2])h=false;if(b[j][3]<b[i][3])l=false}if(h)hi.push(b[i][2]);if(l)lo.push(b[i][3])}return{hi,lo}}
+function atr14(b){const s=b.slice(-15);let t=0;for(let i=1;i<s.length;i++)t+=Math.max(s[i][2]-s[i][3],Math.abs(s[i][2]-s[i-1][4]),Math.abs(s[i][3]-s[i-1][4]));return t/Math.max(1,s.length-1)}
+function ema(b,n){const k=2/(n+1);let e=b[0][4];for(const x of b)e+=k*(x[4]-e);return e}
+function trendOf(b){
+ if(b.length<30)return{t:"ข้อมูลยังไม่พอ",c:"y",d:0};
+ const p=pivots(b,3),e=ema(b,50),px=b[b.length-1][4];
+ const up=p.hi.length>1&&p.lo.length>1&&p.hi.at(-1)>p.hi.at(-2)&&p.lo.at(-1)>p.lo.at(-2);
+ const dn=p.hi.length>1&&p.lo.length>1&&p.hi.at(-1)<p.hi.at(-2)&&p.lo.at(-1)<p.lo.at(-2);
+ const d=(px>e?1:-1)+(up?1:dn?-1:0);
+ return d>=2?{t:"ขาขึ้น",c:"g",d}:d<=-2?{t:"ขาลง",c:"r",d}:d>0?{t:"เอียงขึ้น",c:"g",d}:d<0?{t:"เอียงลง",c:"r",d}:{t:"ออกข้าง",c:"y",d};
+}
+function analyse(bars,now){
+ const h1=resample(bars,3600),cut=cut7(now);
+ let b=h1.filter(x=>x[0]<cut);if(b.length<60)b=h1;
+ if(b.length<40)return null;
+ const px=b.at(-1)[4],A=atr14(b),win=b.slice(-240),p=pivots(win,5);
+ const cl=[];for(const v of[...p.hi,...p.lo].sort((a,c)=>a-c)){const g=cl.at(-1);if(g&&v-g.lo<=A*.8){g.hi=v;g.n++;g.sum+=v}else cl.push({lo:v,hi:v,n:1,sum:v})}
+ const lv=cl.map(g=>({p:g.sum/g.n,n:g.n}));
+ const res=lv.filter(l=>l.p>px+A*.2).sort((a,c)=>a.p-c.p).slice(0,3),sup=lv.filter(l=>l.p<px-A*.2).sort((a,c)=>c.p-a.p).slice(0,3);
+ const zones=[];
+ for(let i=1;i<win.length;i++){
+  const c=win[i],base=win[i-1],body=c[4]-c[1];
+  if(Math.abs(body)<A*1.3)continue;
+  const dir=body>0?1:-1,z={dir,i:i-1,lo:base[3],hi:base[2]};
+  if(z.hi-z.lo>A*2)continue;
+  if(win.slice(i+1).some(x=>dir>0?x[4]<z.lo:x[4]>z.hi))continue; // ปิดทะลุแล้ว ใช้ไม่ได้
+  zones.push(z);
+ }
+ const pick=(dir,ok,sort)=>{const o=[];for(const z of zones.filter(z=>z.dir==dir&&ok(z)).sort(sort)){if(!o.some(q=>z.lo<=q.hi&&z.hi>=q.lo))o.push(z);if(o.length==2)break}return o};
+ const sd=pick(-1,z=>z.hi>px,(a,c)=>a.lo-c.lo),dm=pick(1,z=>z.lo<px,(a,c)=>c.hi-a.hi);
+ const pd=resample(b,86400),y=pd.length>1&&pd.at(-1)[0]>=cut?pd.at(-2):pd.at(-1);
+ return{b,px,A,res,sup,sd,dm,y,t1:trendOf(b),t4:trendOf(resample(b,14400)),asof:b.at(-1)[0]+3600};
+}
+function taData(){
+ const g=data.latest.filter(x=>x.w&&x.w.length);
+ // รวมแท่ง 1 ชม. (ย้อนหลังยาว) กับแท่งเล็ก (ใหม่กว่า)
+ const m=new Map();
+ for(const step of[3600,900]){const s=g.filter(x=>(x.step||900)==step).sort((a,c)=>c.w.length-a.w.length)[0];if(s)for(const x of resample(s.w,3600)){const q=m.get(x[0]);if(!q||step==3600)m.set(x[0],x.slice());else{q[2]=Math.max(q[2],x[2]);q[3]=Math.min(q[3],x[3]);q[4]=x[4]}}}
+ return[...m.values()].sort((a,c)=>a[0]-c[0]);
+}
+function taRender(){
+ if(!data)return;
+ TA=analyse(taData(),data.asof);
+ if(!TA){$("tatop").innerHTML=`<div class="card stat y"><b>ข้อมูลยังไม่พอ</b></div>`;return}
+ const{px,res,sup,sd,dm,y,t1,t4}=TA,live=taData().at(-1)[4];
+ $("taasof").textContent="ข้อมูลถึง "+when(TA.asof)+" น.";
+ $("tatop").innerHTML=[[t4.c,"แนวโน้มใหญ่ (4 ชั่วโมง)",t4.t,""],[t1.c,"แนวโน้มสั้น (1 ชั่วโมง)",t1.t,""],["y","ราคาตอนวิเคราะห์",px.toFixed(2),"ล่าสุด "+live.toFixed(2)],["y","เมื่อวาน สูง / ต่ำ",y[2].toFixed(2),"ต่ำ "+y[3].toFixed(2)]]
+  .map(x=>`<div class="card stat ${x[0]}"><span>${x[1]}</span><b>${x[2]}</b><span>${x[3]}</span></div>`).join("");
+ const row=(name,lo,hi,d,c)=>`<tr><td class="${c}">${name}</td><td>${hi-lo<.01?lo.toFixed(2):lo.toFixed(2)+" – "+hi.toFixed(2)}</td><td>${d<=0?"ราคาอยู่ในโซน":d.toFixed(2)}</td></tr>`;
+ const up=[...res.map((l,i)=>[l.p,row("แนวต้าน "+(i+1),l.p,l.p,l.p-px,"neg")]),...sd.map(z=>[z.lo,row("ซัพพลาย",z.lo,z.hi,z.lo-px,"neg")])].sort((a,c)=>a[0]-c[0]);
+ const dn=[...sup.map((l,i)=>[l.p,row("แนวรับ "+(i+1),l.p,l.p,px-l.p,"pos")]),...dm.map(z=>[z.hi,row("ดีมานด์",z.lo,z.hi,px-z.hi,"pos")])].sort((a,c)=>c[0]-a[0]);
+ const none=`<tr><td colspan="3">ไม่พบในช่วงข้อมูลนี้</td></tr>`;
+ $("taup").innerHTML=up.map(x=>x[1]).join("")||none;$("tadn").innerHTML=dn.map(x=>x[1]).join("")||none;
+ taDraw();
+}
+function taDraw(){
+ if(!TA)return;const q=prep("tac");if(!q)return;const{g,w,h}=q,{b,res,sup,sd,dm}=TA;
+ const v=b.slice(w<600?-72:-140),live=taData().at(-1)[4];
+ const near=[...res.slice(0,2),...sup.slice(0,2)].map(l=>l.p);
+ const lo=Math.min(...v.map(x=>x[3]),...near),hi=Math.max(...v.map(x=>x[2]),...near),pad=(hi-lo)*.06;
+ const R=58,y=p=>(hi+pad-p)/(hi-lo+2*pad)*h,step=(w-R)/v.length;
+ for(const z of[...sd,...dm]){g.fillStyle=z.dir<0?"rgba(255,100,115,.18)":"rgba(31,209,165,.18)";g.fillRect(0,y(z.hi),w-R,Math.max(2,y(z.lo)-y(z.hi)))}
+ v.forEach((c,k)=>{const col=c[4]>=c[1]?"#26a69a":"#ef5350",x=k*step+step/2,bw=Math.max(1,step*.65);g.fillStyle=col;g.fillRect(x-.5,y(c[2]),1,y(c[3])-y(c[2]));g.fillRect(x-bw/2,y(Math.max(c[1],c[4])),bw,Math.max(1,Math.abs(y(c[1])-y(c[4]))))});
+ const line=(p,col,dash)=>{g.strokeStyle=col;g.lineWidth=1.2;g.setLineDash(dash);g.beginPath();g.moveTo(0,y(p));g.lineTo(w-R,y(p));g.stroke();g.setLineDash([]);g.fillStyle=col;g.fillText(p.toFixed(2),w-R+5,y(p)+4)};
+ res.forEach(l=>line(l.p,"#ff6473",[6,4]));sup.forEach(l=>line(l.p,"#1fd1a5",[6,4]));line(live,"#f7bd45",[]);
+}
+const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function loadNews(){
+ try{const r=await fetch("news.json?t="+Math.floor(Date.now()/600000),{cache:"no-store"});if(!r.ok)throw 0;const n=await r.json();
+  const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Bangkok"});
+  $("nwdate").textContent="อัปเดต "+n.date+(n.date!=today?" (ยังไม่มีของวันนี้)":"");
+  $("news").innerHTML=(n.summary?`<p style="margin-top:0"><b>${esc(n.summary)}</b></p>`:"")+(n.items||[]).map(i=>`<p style="margin:0 0 10px"><b>${esc(i.title)}</b><br>${esc(i.text)}${/^https:\/\//.test(i.url||"")?` <a style="color:var(--gold)" target="_blank" rel="noopener" href="${esc(i.url)}">อ่านต่อ: ${esc(i.source)}</a>`:""}</p>`).join("")+(n.watch?`<p class="kv" style="margin-bottom:0">ต้องระวัง: ${esc(n.watch)}</p>`:"");
+ }catch(e){$("news").textContent="ยังโหลดข่าวไม่ได้"}
+}
+
 function showSetup(v){$("setup").style.display=v?"block":"none";$("iurl").value=cfg.url||"";$("ikey").value=cfg.key||""}
 $("flt").onclick=e=>{const b=e.target.closest("button");if(!b)return;filt=b.dataset.f;on("flt",b);draw()};
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.v=="cfg"){showSetup(true);scrollTo(0,0);return}
- on("tabs",b);document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id=="v-"+b.dataset.v));$("tip").style.display="none";scrollTo(0,0);draw();equity()};
+ on("tabs",b);document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id=="v-"+b.dataset.v));$("tip").style.display="none";scrollTo(0,0);draw();equity();taDraw()};
 $("cancel").onclick=()=>showSetup(false);
 $("save").onclick=()=>{cfg={url:$("iurl").value.trim().replace(/\/+$/,""),key:$("ikey").value.trim()};try{localStorage.setItem("9kcfg",JSON.stringify(cfg))}catch(e){}showSetup(false);load()};
 // ข้อมูลใหม่ที่ TradingView ส่งเข้ามาทุกแท่ง 15 นาที (ผ่านการแจ้งเตือน)
@@ -418,7 +507,8 @@ async function load(){
   $("msg").textContent="";
  }catch(e){$("msg").textContent="โหลดข้อมูลไม่สำเร็จ จะลองใหม่"}
 }
-addEventListener("resize",()=>{draw();equity()});
+addEventListener("resize",()=>{draw();equity();taDraw()});
+loadNews();setInterval(loadNews,600000);
 load();setInterval(()=>{if(!document.hidden)load()},60000);
 }
 </script>
