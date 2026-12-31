@@ -154,7 +154,7 @@ nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 <h2>วิเคราะห์ทองเช้านี้ <span class="kv" id="taasof"></span></h2>
 <div class="stats" id="tatop"></div>
 <div class="card pad" style="margin-top:12px"><canvas id="tac" class="chart" style="height:360px"></canvas><div class="kv">กราฟ 1 ชั่วโมง · เส้นแดง = แนวต้าน · เส้นเขียว = แนวรับ · แถบแดง = ซัพพลาย (โซนแรงขาย) · แถบเขียว = ดีมานด์ (โซนแรงซื้อ) · เส้นส้ม = ราคาล่าสุด</div></div>
-<div class="two" style="margin-top:12px"><div class="card scroll"><table><thead><tr><th>ด้านบนราคา</th><th>ช่วงราคา</th><th>ห่าง (ดอลลาร์)</th></tr></thead><tbody id="taup"></tbody></table></div><div class="card scroll"><table><thead><tr><th>ด้านล่างราคา</th><th>ช่วงราคา</th><th>ห่าง (ดอลลาร์)</th></tr></thead><tbody id="tadn"></tbody></table></div></div>
+<div class="two" style="margin-top:12px"><div class="card scroll"><table><thead><tr><th>ด้านบนราคา</th><th>ช่วงราคา</th><th>ห่างจากราคา 07:00</th></tr></thead><tbody id="taup"></tbody></table></div><div class="card scroll"><table><thead><tr><th>ด้านล่างราคา</th><th>ช่วงราคา</th><th>ห่างจากราคา 07:00</th></tr></thead><tbody id="tadn"></tbody></table></div></div>
 <p class="kv">คำนวณอัตโนมัติจากแท่งราคา TradingView ถึง 07:00 น. ของวันนี้ เป็นการประเมินจากราคาที่ผ่านมา ไม่ใช่คำแนะนำซื้อขาย</p>
 <h2>ข่าวที่ต้องรู้ <span class="kv" id="nwdate"></span></h2>
 <div class="card pad" id="news">กำลังโหลดข่าว…</div>
@@ -452,8 +452,8 @@ function taRender(){
  taDraw();
 }
 function taDraw(){
- if(!TA)return;const q=prep("tac");if(!q)return;const{g,w,h}=q,{b,res,sup,sd,dm}=TA;
- const v=b.slice(w<600?-72:-140),live=taData().at(-1)[4];
+ if(!TA)return;const q=prep("tac");if(!q)return;const{g,w,h}=q,{res,sup,sd,dm}=TA;
+ const all=taData(),v=all.slice(w<600?-72:-140),live=all.at(-1)[4];
  const near=[...res.slice(0,2),...sup.slice(0,2)].map(l=>l.p);
  const lo=Math.min(...v.map(x=>x[3]),...near),hi=Math.max(...v.map(x=>x[2]),...near),pad=(hi-lo)*.06;
  const R=58,y=p=>(hi+pad-p)/(hi-lo+2*pad)*h,step=(w-R)/v.length;
