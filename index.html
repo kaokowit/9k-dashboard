@@ -133,6 +133,7 @@ nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
  <button id="save">บันทึก</button> <button class="ghost" id="cancel">ปิด</button>
 </section>
 
+<div id="stale" role="alert" class="card" style="display:none;margin-top:12px;padding:12px 14px;border-color:var(--sell)"></div>
 <p id="msg" class="kv">กำลังโหลดข้อมูล…</p>
 
 <div class="view on" id="v-home">
@@ -596,6 +597,21 @@ function merge(d,q){
   if(g.w.length>1500)g.w=g.w.slice(-1500)});
  return d;
 }
+// ===== ป้ายเตือนเมื่อข้อมูลหยุดเข้า (ไม่นับช่วงตลาดทองปิด) =====
+const NY=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hourCycle:"h23",weekday:"short",month:"2-digit",day:"2-digit",hour:"2-digit"});
+function marketOpen(sec){
+ const p=Object.fromEntries(NY.formatToParts(sec*1000).map(x=>[x.type,x.value])),h=+p.hour,d=p.weekday,md=p.month+"-"+p.day;
+ if(d=="Sat"||(d=="Fri"&&h>=17)||(d=="Sun"&&h<18)||h==17)return false;
+ if((md=="12-24"||md=="12-31")&&h>=13)return false; // ก่อนวันหยุดปิดเร็ว
+ if((md=="12-25"||md=="01-01")&&h<18)return false;
+ return true;
+}
+function missedMinutes(asof,now){let m=0;for(let t=Math.max(asof,now-14*86400);t+900<=now;t+=900)if(marketOpen(t))m+=15;return m}
+function staleCheck(){
+ const el=$("stale"),bad=data&&missedMinutes(data.asof,Date.now()/1000)>=45;
+ el.style.display=bad?"block":"none";
+ if(bad)el.innerHTML=`<b class="neg">⚠️ ข้อมูลหยุดเข้า</b><br>ข้อมูลล่าสุด ${when(data.asof)} น. ตัวเลขและกราฟบนเว็บตอนนี้อาจเก่า<br><span class="kv">ให้เช็กใน TradingView ว่าการแจ้งเตือน “9K Web Feed” ยังทำงานอยู่ (ถ้าวันนี้เป็นวันหยุดของตลาดทอง ไม่ต้องกังวล)</span>`;
+}
 async function load(){
  if(!cfg.url||!cfg.key){$("msg").textContent="เครื่องนี้ยังไม่ได้เชื่อม ให้เปิดลิงก์ตั้งค่าหนึ่งครั้ง";return}
  try{
@@ -604,12 +620,12 @@ async function load(){
   d.open=d.open||[];
   if(d.feed)try{const q=await fetch(`${cfg.url}/9k/${encodeURIComponent(d.feed)}/q.json`,{cache:"no-store"});if(q.ok)merge(d,await q.json())}catch(e){}
   if(!data||d.asof!=data.asof){data=d;render()}
-  $("msg").textContent="";
+  $("msg").textContent="";staleCheck();
  }catch(e){$("msg").textContent="โหลดข้อมูลไม่สำเร็จ จะลองใหม่"}
 }
 addEventListener("resize",()=>{draw();equity();taDraw()});
 loadNews();setInterval(loadNews,600000);
-load();setInterval(()=>{if(!document.hidden)load()},60000);
+load();setInterval(()=>{if(!document.hidden){load();staleCheck()}},60000);
 }
 </script>
 </body>
