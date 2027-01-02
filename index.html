@@ -121,7 +121,7 @@ nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
   <span class="kv">ไม้เปิดอยู่ <b id="npos">—</b></span>
   <span class="kv" id="asof">ข้อมูลจาก TradingView</span>
  </div>
- <nav id="tabs"><button data-v="home" class="on">📊 ภาพรวม</button><button data-v="charts">🕯️ กราฟสัญญาณ</button><button data-v="room">🪑 ห้องประชุม</button><button data-v="ta">📐 แนวรับต้าน + ข่าว</button><button data-v="cal">📅 ปฏิทินกำไร</button><button data-v="ana">🔍 วิเคราะห์</button><button data-v="log">🧾 ประวัติเทรด</button><button data-v="cfg">⚙️ ตั้งค่า</button></nav>
+ <nav id="tabs"><button data-v="home" class="on">📊 ภาพรวม</button><button data-v="charts">🕯️ กราฟสัญญาณ</button><button data-v="room">🪑 ห้องประชุม</button><button data-v="ta">📐 แนวรับต้าน + ข่าว</button><button data-v="pol">🌫️ ข่าวมลพิษ</button><button data-v="cal">📅 ปฏิทินกำไร</button><button data-v="ana">🔍 วิเคราะห์</button><button data-v="log">🧾 ประวัติเทรด</button><button data-v="cfg">⚙️ ตั้งค่า</button></nav>
 </div></header>
 
 <main class="wrap">
@@ -180,6 +180,11 @@ nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 <p class="kv">คำนวณอัตโนมัติจากแท่งราคา TradingView ถึง 07:00 น. ของวันนี้ เป็นการประเมินจากราคาที่ผ่านมา ไม่ใช่คำแนะนำซื้อขาย</p>
 <h2>ข่าวที่ต้องรู้ <span class="kv" id="nwdate"></span></h2>
 <div class="card pad" id="news">กำลังโหลดข่าว…</div>
+</div>
+
+<div class="view" id="v-pol">
+<h2>ข่าวมลพิษและฝุ่น PM2.5 <span class="kv" id="pldate"></span></h2>
+<div class="card pad" id="pol">กำลังโหลดข่าว…</div>
 </div>
 
 <div class="view" id="v-cal">
@@ -564,12 +569,13 @@ function taDraw(){
  res.forEach(l=>line(l.p,"#ff6473",[6,4]));sup.forEach(l=>line(l.p,"#1fd1a5",[6,4]));line(live,"#f7bd45",[]);
 }
 const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function newsHTML(n){return (n.summary?`<p style="margin-top:0"><b>${esc(n.summary)}</b></p>`:"")+(n.items||[]).map(i=>`<p style="margin:0 0 10px"><b>${esc(i.title)}</b><br>${esc(i.text)}${/^https:\/\//.test(i.url||"")?` <a style="color:var(--gold)" target="_blank" rel="noopener" href="${esc(i.url)}">อ่านต่อ: ${esc(i.source)}</a>`:""}</p>`).join("")+(n.watch?`<p class="kv" style="margin-bottom:0">ต้องระวัง: ${esc(n.watch)}</p>`:"")}
 async function loadNews(){
  try{const r=await fetch("news.json?t="+Math.floor(Date.now()/600000),{cache:"no-store"});if(!r.ok)throw 0;const n=await r.json();newsNow=n;if(data)room();
-  const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Bangkok"});
-  $("nwdate").textContent="อัปเดต "+n.date+(n.date!=today?" (ยังไม่มีของวันนี้)":"");
-  $("news").innerHTML=(n.summary?`<p style="margin-top:0"><b>${esc(n.summary)}</b></p>`:"")+(n.items||[]).map(i=>`<p style="margin:0 0 10px"><b>${esc(i.title)}</b><br>${esc(i.text)}${/^https:\/\//.test(i.url||"")?` <a style="color:var(--gold)" target="_blank" rel="noopener" href="${esc(i.url)}">อ่านต่อ: ${esc(i.source)}</a>`:""}</p>`).join("")+(n.watch?`<p class="kv" style="margin-bottom:0">ต้องระวัง: ${esc(n.watch)}</p>`:"");
- }catch(e){$("news").textContent="ยังโหลดข่าวไม่ได้"}
+  const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Bangkok"}),stamp=d=>"อัปเดต "+d+(d!=today?" (ยังไม่มีของวันนี้)":"");
+  $("nwdate").textContent=stamp(n.date);$("news").innerHTML=newsHTML(n);
+  $("pldate").textContent=n.pollution?stamp(n.date):"";if(n.pollution)$("pol").innerHTML=newsHTML(n.pollution);else $("pol").textContent="ยังไม่มีข่าวมลพิษ";
+ }catch(e){$("news").textContent=$("pol").textContent="ยังโหลดข่าวไม่ได้"}
 }
 
 function showSetup(v){$("setup").style.display=v?"block":"none";$("iurl").value=cfg.url||"";$("ikey").value=cfg.key||""}
